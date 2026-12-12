@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { REMINDER_CHOICES } from "@/lib/reminders";
 import { draftFromForm, type TodoForm } from "@/lib/todo-form";
 import type { TimeMode, TodoDraft } from "@/lib/todos";
 
@@ -44,7 +45,7 @@ export function TodoEditor({ initial, submitLabel, onSubmit, onCancel, resetTo, 
       return;
     }
     setError(null);
-    if (resetTo) setForm({ ...resetTo, mode: form.mode, date: form.date });
+    if (resetTo) setForm({ ...resetTo, mode: form.mode, date: form.date, remind: form.remind });
   };
 
   return (
@@ -114,6 +115,29 @@ export function TodoEditor({ initial, submitLabel, onSubmit, onCancel, resetTo, 
           </>
         )}
       </div>
+
+      {form.mode !== "none" && (
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Remind me on Telegram">
+          <span className="mr-1 text-xs text-faint">Remind</span>
+          {REMINDER_CHOICES.map((m) => {
+            const on = form.remind.includes(m);
+            return (
+              <button
+                key={m}
+                type="button"
+                aria-pressed={on}
+                onClick={() => set({ remind: on ? form.remind.filter((x) => x !== m) : [...form.remind, m] })}
+                className={`h-6 rounded-full border px-2.5 font-mono text-[11px] transition-colors ${
+                  on ? "border-line-strong bg-white/[0.08] text-fg" : "border-line text-muted hover:text-fg"
+                }`}
+              >
+                {m < 60 ? `${m}m` : `${m / 60}h`}
+              </button>
+            );
+          })}
+          <span className="ml-1 text-xs text-faint">before</span>
+        </div>
+      )}
 
       {error && (
         <p role="alert" className="text-xs text-late">
