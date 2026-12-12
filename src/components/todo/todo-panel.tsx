@@ -22,7 +22,7 @@ export function TodoPanel({ format, onClose }: { format: HourFormat; onClose: ()
   return (
     <aside
       aria-label="To-dos"
-      className="flex h-full w-full flex-col border-line bg-surface/95 backdrop-blur-md lg:border-l"
+      className="flex h-full w-full flex-col border-line bg-surface lg:border-l lg:bg-surface/95 lg:backdrop-blur-md"
     >
       <div className="flex items-center justify-between px-5 pb-3 pt-5">
         <h2 className="font-display text-base font-semibold tracking-tight">
