@@ -1,11 +1,13 @@
 "use client";
 
-import { Maximize, Minimize } from "lucide-react";
+import { Maximize, Minimize, PictureInPicture2 } from "lucide-react";
 import Link from "next/link";
+import { CompactClock, compactSize } from "@/components/clock/compact-clock";
 import { FlipClock } from "@/components/flip/flip-clock";
 import { Toolbar, ToolbarButton, ToolbarDivider } from "@/components/ui/toolbar";
 import { useFullscreen } from "@/hooks/use-fullscreen";
 import { useIdle } from "@/hooks/use-idle";
+import { usePictureInPicture } from "@/hooks/use-picture-in-picture";
 import { useStoredState } from "@/hooks/use-stored-state";
 import { useWakeLock } from "@/hooks/use-wake-lock";
 import type { HourFormat } from "@/lib/time";
@@ -15,6 +17,7 @@ export function ClockScreen() {
   const [showSeconds, setShowSeconds] = useStoredState("clock.seconds", false);
   const idle = useIdle(3000);
   const fullscreen = useFullscreen();
+  const pip = usePictureInPicture();
   useWakeLock(true);
   const chrome = `transition-opacity duration-500 ${idle ? "pointer-events-none opacity-0" : "opacity-100"}`;
 
@@ -50,6 +53,17 @@ export function ClockScreen() {
           >
             Sec
           </ToolbarButton>
+          {pip.supported && (
+            <>
+              <ToolbarDivider />
+              <ToolbarButton
+                label={pip.pipWindow ? "Close compact overlay" : "Compact overlay"}
+                active={pip.pipWindow !== null}
+                onClick={() => (pip.pipWindow ? pip.close() : pip.open(compactSize(showSeconds)))}
+                icon={<PictureInPicture2 size={15} strokeWidth={1.75} />}
+              />
+            </>
+          )}
           {fullscreen.supported && (
             <>
               <ToolbarDivider />
@@ -69,6 +83,10 @@ export function ClockScreen() {
           )}
         </Toolbar>
       </footer>
+
+      {pip.pipWindow && (
+        <CompactClock target={pip.pipWindow} format={format} showSeconds={showSeconds} />
+      )}
     </div>
   );
 }
