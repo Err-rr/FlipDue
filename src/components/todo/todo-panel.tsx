@@ -1,0 +1,112 @@
+"use client";
+
+import { X } from "lucide-react";
+import { useState } from "react";
+import { GoogleButton } from "@/components/auth/google-button";
+import { useNow } from "@/hooks/use-now";
+import { emptyForm } from "@/lib/todo-form";
+import type { HourFormat } from "@/lib/time";
+import { TodoEditor } from "./todo-editor";
+import { TodoItem } from "./todo-item";
+import { useTodos } from "./todos-provider";
+
+/** The to-do list beside (or, on phones, over) the clock. */
+export function TodoPanel({ format, onClose }: { format: HourFormat; onClose: () => void }) {
+  const now = useNow(30_000);
+  const { status, todos, add } = useTodos();
+  const [showDone, setShowDone] = useState(false);
+
+  const open = todos.filter((t) => !t.done_at);
+  const done = todos.filter((t) => t.done_at);
+
+  return (
+    <aside
+      aria-label="To-dos"
+      className="flex h-full w-full flex-col border-line bg-surface/95 backdrop-blur-md lg:border-l"
+    >
+      <div className="flex items-center justify-between px-5 pb-3 pt-5">
+        <h2 className="font-display text-base font-semibold tracking-tight">
+          To-dos
+          {open.length > 0 && <span className="ml-2 font-mono text-xs font-normal text-faint">{open.length}</span>}
+        </h2>
+        <button
+          type="button"
+          onClick={onClose}
+          aria-label="Close to-dos"
+          className="flex size-8 items-center justify-center rounded-full text-muted hover:bg-white/[0.04] hover:text-fg"
+        >
+          <X size={16} strokeWidth={1.75} />
+        </button>
+      </div>
+
+      <div className="flex-1 overflow-y-auto px-5 pb-6">
+        {status === "unconfigured" && (
+          <p className="py-6 text-sm text-muted">To-dos aren&rsquo;t set up on this copy of FlipDue yet.</p>
+        )}
+
+        {status === "signed-out" && (
+          <div className="flex flex-col gap-4 py-6">
+            <p className="text-sm leading-relaxed text-muted">
+              Sign in to keep a private list that knows the time and syncs between your phone and laptop.
+            </p>
+            <GoogleButton />
+          </div>
+        )}
+
+        {status === "loading" && (
+          <ul className="flex flex-col gap-3 py-4" aria-busy>
+            {[0, 1, 2].map((i) => (
+              <li key={i} className="h-10 animate-pulse rounded-lg bg-white/[0.03]" />
+            ))}
+          </ul>
+        )}
+
+        {status === "error" && (
+          <p className="py-6 text-sm text-late">Couldn&rsquo;t load your to-dos. Check your connection.</p>
+        )}
+
+        {status === "ready" && now !== null && (
+          <>
+            <div className="border-b border-line pb-4">
+              <TodoEditor
+                initial={emptyForm(now)}
+                resetTo={emptyForm(now)}
+                submitLabel="Add"
+                onSubmit={add}
+              />
+            </div>
+
+            {open.length === 0 && (
+              <p className="py-8 text-center text-sm text-faint">Nothing due. Enjoy it.</p>
+            )}
+            <ul className="divide-y divide-line">
+              {open.map((t) => (
+                <TodoItem key={t.id} todo={t} now={now} format={format} />
+              ))}
+            </ul>
+
+            {done.length > 0 && (
+              <div className="mt-4">
+                <button
+                  type="button"
+                  onClick={() => setShowDone((s) => !s)}
+                  aria-expanded={showDone}
+                  className="font-mono text-[11px] uppercase tracking-[0.14em] text-faint hover:text-muted"
+                >
+                  {showDone ? "Hide" : "Show"} done ({done.length})
+                </button>
+                {showDone && (
+                  <ul className="divide-y divide-line">
+                    {done.map((t) => (
+                      <TodoItem key={t.id} todo={t} now={now} format={format} />
+                    ))}
+                  </ul>
+                )}
+              </div>
+            )}
+          </>
+        )}
+      </div>
+    </aside>
+  );
+}
