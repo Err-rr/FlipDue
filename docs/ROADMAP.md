@@ -10,7 +10,7 @@
 - [x] Chime and notification when a timer ends; badge for running timers
 - [x] Landing page, app icon, web app manifest
 
-## Phase 2: Login and private to-dos (built; waiting on the first real sign-in test)
+## Phase 2: Login and private to-dos ✅
 - [x] Supabase project + Google login
 - [x] Tables: profiles, todos; row-level security so each list is private (checked locally)
 - [x] To-do panel next to the clock: add, edit, done, delete
@@ -18,20 +18,20 @@
 - [x] Next deadline shown under the clock and in the compact overlay
 - [x] Live sync between phone and laptop
 
-## Phase 3: Telegram reminders
-- [ ] Bot `@FlipDueBot` (you: create it in BotFather, add the token to the dashboard)
-- [ ] "Connect Telegram" one-tap linking
-- [ ] Cloudflare Worker cron, every minute: send due reminders
-- [ ] Done and Snooze 10m buttons in the message
-- [ ] Per to-do reminder offsets (e.g. 10 and 5 minutes before)
-- [ ] Countdown timers also ping Telegram when they end
+## Phase 3: Telegram reminders (built; waiting on the bot setup and a first real reminder)
+- [ ] Bot created in BotFather, token and secrets in Vercel, webhook set (you)
+- [x] "Connect Telegram" linking from the account menu (one-time code, `/start` in the bot)
+- [x] Every-minute check: Supabase `pg_cron` calls `/api/cron/reminders` (Vercel's free cron is daily only)
+- [x] Done and Snooze 10m buttons in the message
+- [x] Per to-do reminder times (5, 10, 15, 30 min, 1 h before)
+- [x] Each person's time zone kept in sync for message times
+- [ ] Moved to later: countdown timers also ping Telegram when they end
 
 ## Phase 4: Repeating to-dos
 - [ ] Daily, weekly (chosen days), monthly, yearly (RRULE)
 - [ ] Completing one schedules the next
 
 ## Phase 5: Polish
-- [ ] Per-user time zone
 - [ ] Install guides for Android and iPhone
 - [ ] Testing with friends
 
