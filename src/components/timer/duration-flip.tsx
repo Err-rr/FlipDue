@@ -15,7 +15,7 @@ export function DurationFlip({ ms, round = "down", className = "" }: DurationFli
       <FlipDisplay
         groups={[{ value: "" }, { value: "" }]}
         cardWidth="var(--flip-w)"
-        className={`portrait:flex-col ${className} [--flip-w:min(34vw,52vh)] portrait:[--flip-w:min(72vw,30vh)]`}
+        className={`portrait:flex-col ${className} [--flip-w:min(30vw,40vh)] portrait:[--flip-w:min(62vw,24vh)]`}
       />
     );
   }
@@ -32,8 +32,8 @@ export function DurationFlip({ ms, round = "down", className = "" }: DurationFli
       cardWidth="var(--flip-w)"
       className={`portrait:flex-col ${className} ${
         long
-          ? "[--flip-w:min(26vw,48vh)] portrait:[--flip-w:min(56vw,20vh)]"
-          : "[--flip-w:min(34vw,52vh)] portrait:[--flip-w:min(72vw,30vh)]"
+          ? "[--flip-w:min(22vw,36vh)] portrait:[--flip-w:min(46vw,17vh)]"
+          : "[--flip-w:min(30vw,40vh)] portrait:[--flip-w:min(62vw,24vh)]"
       }`}
     />
   );
