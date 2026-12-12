@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { ListTodo, Maximize, Minimize, PictureInPicture2 } from "lucide-react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
@@ -24,7 +25,9 @@ export function ClockScreen() {
   const [format, setFormat] = useStoredState<HourFormat>("clock.format", "24h");
   const [showSeconds, setShowSeconds] = useStoredState("clock.seconds", false);
   const [todosOpen, setTodosOpen] = useStoredState("clock.todos", false);
-  const idle = useIdle(3000);
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Keep the controls up while the account menu is open (e.g. mid Telegram link).
+  const idle = useIdle(3000) && !menuOpen;
   const fullscreen = useFullscreen();
   const pip = usePictureInPicture();
   useWakeLock(true);
@@ -36,7 +39,7 @@ export function ClockScreen() {
         <div
           className={`relative flex min-w-0 flex-1 flex-col ${idle && !todosOpen ? "cursor-none" : ""}`}
         >
-          <header className={`flex items-center justify-between gap-4 px-6 py-5 ${chrome}`}>
+          <header className={`relative z-20 flex items-center justify-between gap-4 px-6 py-5 ${chrome}`}>
             <Link
               href="/"
               className="font-display text-sm font-semibold tracking-tight text-muted hover:text-fg"
@@ -45,7 +48,7 @@ export function ClockScreen() {
             </Link>
             <div className="flex items-center gap-3">
               {mode === "clock" && <TimerBadge onOpen={() => setMode("timer")} />}
-              <AccountMenu />
+              <AccountMenu onOpenChange={setMenuOpen} />
             </div>
           </header>
 
