@@ -1,6 +1,5 @@
 \set ON_ERROR_STOP on
-grant usage on schema public to authenticated;
-grant all on all tables in schema public to authenticated;
+-- No blanket grants here: the migrations must grant exactly what the app needs.
 insert into auth.users (id, email, raw_user_meta_data) values
   ('11111111-1111-1111-1111-111111111111', 'a@example.com', '{"full_name":"Asha"}'),
   ('22222222-2222-2222-2222-222222222222', 'b@example.com', '{}');
@@ -42,6 +41,17 @@ do $$ begin
 exception when insufficient_privilege then raise notice 'insert for someone else rejected: ok';
 end $$;
 select count(*) as b_profiles_visible from public.profiles;
+
+-- Signed-out visitors can't read anything.
+reset role;
+set role anon;
+do $$ begin
+  perform 1 from public.todos;
+  raise exception 'should have failed';
+exception when insufficient_privilege then raise notice 'anon blocked from todos: ok';
+end $$;
+reset role;
+set role authenticated;
 
 -- Back to A: everything intact; updated_at moves on update.
 select set_config('request.jwt.claim.sub', '11111111-1111-1111-1111-111111111111', false);
