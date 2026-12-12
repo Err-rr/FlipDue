@@ -30,10 +30,16 @@ export function ClockScreen() {
       </header>
 
       <main className="flex flex-1 items-center justify-center px-4">
+        {/* Side by side on wide screens, stacked on portrait phones. */}
         <FlipClock
           format={format}
           showSeconds={showSeconds}
-          cardWidth={showSeconds ? "min(28vw, 58vh)" : "min(40vw, 68vh)"}
+          cardWidth="var(--flip-w)"
+          className={`portrait:flex-col ${
+            showSeconds
+              ? "[--flip-w:min(28vw,58vh)] portrait:[--flip-w:min(60vw,24vh)]"
+              : "[--flip-w:min(40vw,68vh)] portrait:[--flip-w:min(76vw,34vh)]"
+          }`}
         />
       </main>
 
