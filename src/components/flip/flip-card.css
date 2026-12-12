@@ -100,7 +100,7 @@
 @keyframes flip-land {
   from {
     transform: perspective(240cqw) rotateX(90deg);
-    filter: brightness(1.4);
+    filter: brightness(1.12);
   }
   to {
     transform: perspective(240cqw) rotateX(0deg);
