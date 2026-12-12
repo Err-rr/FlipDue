@@ -21,10 +21,10 @@ const GROUPS: { title: string; specs: Spec[] }[] = [
   {
     title: "To-dos",
     specs: [
-      { label: "Deadlines and time windows", detail: "Before 14:00, or 18:00 to 19:00", soon: true },
+      { label: "Deadlines and time windows", detail: "Before 14:00, or 18:00 to 19:00" },
       { label: "Repeats", detail: "Daily, weekly, monthly or yearly", soon: true },
       { label: "Telegram reminders", detail: "Minutes before it's due, with Done and Snooze", soon: true },
-      { label: "Phone and laptop", detail: "Sign in with Google, synced everywhere", soon: true },
+      { label: "Phone and laptop", detail: "Sign in with Google, synced everywhere" },
     ],
   },
 ];
