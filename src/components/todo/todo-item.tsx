@@ -42,12 +42,15 @@ export function TodoItem({ todo, now, format }: { todo: Todo; now: number; forma
   }
 
   const done = state === "done";
+  const notStarted = todo.time_mode === "window" && (state === "soon" || state === "later");
   const relative =
     state === "now"
       ? `ends ${relativeTo(todo.due_at!, now)}`
-      : state === "soon" || state === "later" || state === "overdue"
-        ? relativeTo(todo.due_at!, now)
-        : "";
+      : notStarted
+        ? `starts ${relativeTo(todo.starts_at!, now)}`
+        : state === "soon" || state === "later" || state === "overdue"
+          ? relativeTo(todo.due_at!, now)
+          : "";
 
   return (
     <li className="group flex items-start gap-3 py-3">
