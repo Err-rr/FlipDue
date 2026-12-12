@@ -27,6 +27,12 @@ export const metadata: Metadata = {
   description:
     "A flip clock with a to-do list that knows what time it is. Deadlines, time windows and Telegram reminders.",
   applicationName: "FlipDue",
+  // iPhone: open full screen from the home screen, with a dark status bar.
+  appleWebApp: {
+    capable: true,
+    title: "FlipDue",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
