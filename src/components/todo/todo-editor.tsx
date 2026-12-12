@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { REMINDER_CHOICES } from "@/lib/reminders";
-import { draftFromForm, type TodoForm } from "@/lib/todo-form";
+import { REPEATS, WEEKDAYS, type Repeat } from "@/lib/repeat";
+import { draftFromForm, weekdayOf, type TodoForm } from "@/lib/todo-form";
 import type { TimeMode, TodoDraft } from "@/lib/todos";
 
 const MODES: { id: TimeMode; label: string }[] = [
@@ -10,6 +11,13 @@ const MODES: { id: TimeMode; label: string }[] = [
   { id: "deadline", label: "Before" },
   { id: "window", label: "Between" },
 ];
+
+const REPEAT_LABEL: Record<Repeat, string> = { daily: "Daily", weekly: "Weekly", monthly: "Monthly", yearly: "Yearly" };
+
+const chip = (on: boolean, shape = "px-2.5 font-mono") =>
+  `h-6 rounded-full border ${shape} text-[11px] transition-colors ${
+    on ? "border-line-strong bg-white/[0.08] text-fg" : "border-line text-muted hover:text-fg"
+  }`;
 
 const field =
   "h-9 rounded-lg border border-line bg-bg px-3 font-mono text-xs text-fg focus:border-line-strong focus:outline-none";
@@ -46,6 +54,7 @@ export function TodoEditor({ initial, submitLabel, onSubmit, onCancel, resetTo, 
     }
     setError(null);
     if (resetTo) setForm({ ...resetTo, mode: form.mode, date: form.date, remind: form.remind });
+    // (The repeat rule resets to Never: most to-dos are one-offs.)
   };
 
   return (
@@ -127,15 +136,61 @@ export function TodoEditor({ initial, submitLabel, onSubmit, onCancel, resetTo, 
                 type="button"
                 aria-pressed={on}
                 onClick={() => set({ remind: on ? form.remind.filter((x) => x !== m) : [...form.remind, m] })}
-                className={`h-6 rounded-full border px-2.5 font-mono text-[11px] transition-colors ${
-                  on ? "border-line-strong bg-white/[0.08] text-fg" : "border-line text-muted hover:text-fg"
-                }`}
+                className={chip(on)}
               >
                 {m < 60 ? `${m}m` : `${m / 60}h`}
               </button>
             );
           })}
           <span className="ml-1 text-xs text-faint">before</span>
+        </div>
+      )}
+
+      {form.mode !== "none" && (
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-1" role="radiogroup" aria-label="Repeat">
+            <span className="mr-1.5 text-xs text-faint">Repeat</span>
+            {[null, ...REPEATS].map((r) => (
+              <button
+                key={r ?? "never"}
+                type="button"
+                role="radio"
+                aria-checked={form.repeat === r}
+                onClick={() => {
+                  // Weekly starts on the weekday of the chosen date.
+                  const day = weekdayOf(form.date);
+                  const weekdays =
+                    r === "weekly" && form.weekdays.length === 0 && day !== null ? [day] : form.weekdays;
+                  set({ repeat: r, weekdays });
+                }}
+                className={chip(form.repeat === r, "px-2 font-sans")}
+              >
+                {r ? REPEAT_LABEL[r] : "Never"}
+              </button>
+            ))}
+          </div>
+          {form.repeat === "weekly" && (
+            <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Days">
+              <span className="mr-1 text-xs text-faint">On</span>
+              {WEEKDAYS.map((w) => {
+                const on = form.weekdays.includes(w.day);
+                return (
+                  <button
+                    key={w.day}
+                    type="button"
+                    aria-pressed={on}
+                    aria-label={w.short}
+                    onClick={() =>
+                      set({ weekdays: on ? form.weekdays.filter((d) => d !== w.day) : [...form.weekdays, w.day] })
+                    }
+                    className={chip(on, "w-7 font-mono")}
+                  >
+                    {w.letter}
+                  </button>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
