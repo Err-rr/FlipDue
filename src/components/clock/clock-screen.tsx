@@ -4,6 +4,7 @@ import { Maximize, Minimize, PictureInPicture2 } from "lucide-react";
 import Link from "next/link";
 import { CompactClock, compactSize } from "@/components/clock/compact-clock";
 import { FlipClock } from "@/components/flip/flip-clock";
+import { TimerBadge } from "@/components/timer/timer-badge";
 import { TimerPanel } from "@/components/timer/timer-panel";
 import { TimerWatcher } from "@/components/timer/timer-watcher";
 import { Toolbar, ToolbarButton, ToolbarDivider } from "@/components/ui/toolbar";
@@ -30,6 +31,7 @@ export function ClockScreen() {
         <Link href="/" className="font-display text-sm font-semibold tracking-tight text-muted hover:text-fg">
           FlipDue
         </Link>
+        {mode === "clock" && <TimerBadge onOpen={() => setMode("timer")} />}
       </header>
 
       <main className="flex flex-1 items-center justify-center px-4">
