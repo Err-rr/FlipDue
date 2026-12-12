@@ -4,7 +4,7 @@ import type { ReminderTodo } from "@/lib/reminders";
 import type { BotStore } from "./telegram-bot";
 import { claimKey, type Recipient, type ReminderStore } from "./reminder-job";
 
-const COLUMNS = "id,user_id,title,time_mode,starts_at,due_at,done_at,remind_minutes,snoozed_until";
+const COLUMNS = "id,user_id,title,time_mode,starts_at,due_at,done_at,remind_minutes,snoozed_until,repeat,repeat_weekdays";
 
 /** Supabase with the secret key: bypasses row-level security, so server code only. */
 export function adminClient(url: string, secretKey: string): SupabaseClient {
