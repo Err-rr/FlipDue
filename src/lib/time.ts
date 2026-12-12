@@ -22,7 +22,8 @@ export function clockParts(date: Date, format: HourFormat): ClockParts {
 
   const h12 = h % 12 === 0 ? 12 : h % 12;
   return {
-    hours: pad2(h12),
+    // 12-hour clocks read "2:05 PM", not "02:05 PM".
+    hours: String(h12),
     minutes,
     seconds,
     meridiem: h < 12 ? "AM" : "PM",

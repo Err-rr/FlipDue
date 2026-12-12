@@ -23,7 +23,7 @@ describe("clockParts", () => {
 
   it("converts evening hours in 12h mode", () => {
     expect(clockParts(at(18, 55), "12h")).toMatchObject({
-      hours: "06",
+      hours: "6",
       minutes: "55",
       meridiem: "PM",
     });
