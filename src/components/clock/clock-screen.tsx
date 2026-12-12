@@ -1,8 +1,10 @@
 "use client";
 
+import { Maximize, Minimize } from "lucide-react";
 import Link from "next/link";
 import { FlipClock } from "@/components/flip/flip-clock";
 import { Toolbar, ToolbarButton, ToolbarDivider } from "@/components/ui/toolbar";
+import { useFullscreen } from "@/hooks/use-fullscreen";
 import { useIdle } from "@/hooks/use-idle";
 import { useStoredState } from "@/hooks/use-stored-state";
 import type { HourFormat } from "@/lib/time";
@@ -11,6 +13,7 @@ export function ClockScreen() {
   const [format, setFormat] = useStoredState<HourFormat>("clock.format", "24h");
   const [showSeconds, setShowSeconds] = useStoredState("clock.seconds", false);
   const idle = useIdle(3000);
+  const fullscreen = useFullscreen();
   const chrome = `transition-opacity duration-500 ${idle ? "pointer-events-none opacity-0" : "opacity-100"}`;
 
   return (
@@ -45,6 +48,23 @@ export function ClockScreen() {
           >
             Sec
           </ToolbarButton>
+          {fullscreen.supported && (
+            <>
+              <ToolbarDivider />
+              <ToolbarButton
+                label={fullscreen.active ? "Exit full screen" : "Full screen"}
+                active={fullscreen.active}
+                onClick={fullscreen.toggle}
+                icon={
+                  fullscreen.active ? (
+                    <Minimize size={15} strokeWidth={1.75} />
+                  ) : (
+                    <Maximize size={15} strokeWidth={1.75} />
+                  )
+                }
+              />
+            </>
+          )}
         </Toolbar>
       </footer>
     </div>
