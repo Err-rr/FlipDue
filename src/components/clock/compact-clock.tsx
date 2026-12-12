@@ -2,7 +2,10 @@
 
 import { createPortal } from "react-dom";
 import { FlipClock } from "@/components/flip/flip-clock";
+import { useTodos } from "@/components/todo/todos-provider";
+import { useNow } from "@/hooks/use-now";
 import type { HourFormat } from "@/lib/time";
+import { nextDue, relativeTo, todoState } from "@/lib/todos";
 
 type CompactClockProps = {
   target: Window;
@@ -10,20 +13,38 @@ type CompactClockProps = {
   showSeconds: boolean;
 };
 
+/** One quiet line under the overlay clock: what's next and how long is left. */
+function CompactNextDue() {
+  const now = useNow(30_000);
+  const { status, todos } = useTodos();
+  if (status !== "ready" || now === null) return null;
+  const next = nextDue(todos, now);
+  if (!next) return null;
+  const urgent = todoState(next, now) !== "later";
+  return (
+    <p className="flex max-w-[92vw] items-center gap-2 font-mono text-[11px] text-muted">
+      <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${urgent ? "bg-accent" : "bg-faint"}`} />
+      <span className="truncate text-fg">{next.title}</span>
+      <span className="shrink-0 text-faint">{relativeTo(next.due_at!, now)}</span>
+    </p>
+  );
+}
+
 /** The clock as it appears inside the always-on-top Picture-in-Picture window. */
 export function CompactClock({ target, format, showSeconds }: CompactClockProps) {
   return createPortal(
-    <div className="flex h-screen w-screen items-center justify-center overflow-hidden bg-bg">
+    <div className="flex h-screen w-screen flex-col items-center justify-center gap-3 overflow-hidden bg-bg">
       <FlipClock
         format={format}
         showSeconds={showSeconds}
-        cardWidth={showSeconds ? "min(29vw, 82vh)" : "min(43vw, 82vh)"}
+        cardWidth={showSeconds ? "min(29vw, 64vh)" : "min(43vw, 64vh)"}
       />
+      <CompactNextDue />
     </div>,
     target.document.body,
   );
 }
 
-/** Window sizes that fit two or three cards snugly. */
+/** Window sizes that fit the cards plus the next-deadline line. */
 export const compactSize = (showSeconds: boolean) =>
-  showSeconds ? { width: 380, height: 150 } : { width: 280, height: 150 };
+  showSeconds ? { width: 380, height: 180 } : { width: 300, height: 180 };
