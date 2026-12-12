@@ -1,3 +1,4 @@
+import { DEFAULT_REMINDERS } from "./reminders";
 import { pad2 } from "./time";
 import type { TimeMode, Todo, TodoDraft } from "./todos";
 
@@ -8,6 +9,7 @@ export type TodoForm = {
   date: string; // YYYY-MM-DD
   start: string; // HH:MM, window only
   end: string; // HH:MM, the deadline or the window's end
+  remind: number[]; // minutes before, for Telegram
 };
 
 const dateInput = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
@@ -19,7 +21,7 @@ export function emptyForm(now: number): TodoForm {
   start.setHours(start.getHours() + 1, 0, 0, 0);
   const end = new Date(start);
   end.setHours(end.getHours() + 1);
-  return { title: "", mode: "none", date: dateInput(start), start: timeInput(start), end: timeInput(end) };
+  return { title: "", mode: "none", date: dateInput(start), start: timeInput(start), end: timeInput(end), remind: [...DEFAULT_REMINDERS] };
 }
 
 /** The form for editing an existing to-do. */
@@ -33,6 +35,7 @@ export function formFromTodo(todo: Todo, now: number): TodoForm {
     date: due ? dateInput(due) : base.date,
     start: starts ? timeInput(starts) : base.start,
     end: due ? timeInput(due) : base.end,
+    remind: [...todo.remind_minutes],
   };
 }
 
@@ -52,20 +55,22 @@ export function draftFromForm(form: TodoForm): DraftResult {
   const title = form.title.trim();
   if (!title) return { ok: false, error: "Give it a name." };
   if (title.length > 200) return { ok: false, error: "Keep the name under 200 characters." };
+  // Sorted, unique, at most five, each 1 min to 24 h: what the database accepts.
+  const remind = [...new Set(form.remind)].filter((m) => Number.isInteger(m) && m >= 1 && m <= 1440).sort((a, b) => a - b).slice(0, 5);
 
   if (form.mode === "none") {
-    return { ok: true, draft: { title, time_mode: "none", starts_at: null, due_at: null } };
+    return { ok: true, draft: { title, time_mode: "none", starts_at: null, due_at: null, remind_minutes: remind } };
   }
 
   const due = localIso(form.date, form.end);
   if (!due) return { ok: false, error: "Pick a date and time." };
 
   if (form.mode === "deadline") {
-    return { ok: true, draft: { title, time_mode: "deadline", starts_at: null, due_at: due } };
+    return { ok: true, draft: { title, time_mode: "deadline", starts_at: null, due_at: due, remind_minutes: remind } };
   }
 
   const starts = localIso(form.date, form.start);
   if (!starts) return { ok: false, error: "Pick a start time." };
   if (Date.parse(starts) >= Date.parse(due)) return { ok: false, error: "The end has to be after the start." };
-  return { ok: true, draft: { title, time_mode: "window", starts_at: starts, due_at: due } };
+  return { ok: true, draft: { title, time_mode: "window", starts_at: starts, due_at: due, remind_minutes: remind } };
 }

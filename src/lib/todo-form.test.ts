@@ -6,7 +6,7 @@ const form = (over: Partial<TodoForm>): TodoForm => ({ ...emptyForm(NOW), title:
 
 describe("emptyForm", () => {
   it("defaults to the next full hour for one hour", () => {
-    expect(emptyForm(NOW)).toEqual({ title: "", mode: "none", date: "2026-12-12", start: "15:00", end: "16:00" });
+    expect(emptyForm(NOW)).toEqual({ title: "", mode: "none", date: "2026-12-12", start: "15:00", end: "16:00", remind: [10] });
   });
 
   it("rolls over to tomorrow late at night", () => {
@@ -33,7 +33,7 @@ describe("draftFromForm", () => {
   it("drops times for a plain to-do", () => {
     expect(draftFromForm(form({ title: " Buy milk " }))).toEqual({
       ok: true,
-      draft: { title: "Buy milk", time_mode: "none", starts_at: null, due_at: null },
+      draft: { title: "Buy milk", time_mode: "none", starts_at: null, due_at: null, remind_minutes: [10] },
     });
   });
 
@@ -46,6 +46,7 @@ describe("draftFromForm", () => {
         time_mode: "deadline",
         starts_at: null,
         due_at: new Date(2026, 11, 12, 14, 0).toISOString(),
+        remind_minutes: [10],
       },
     });
   });
@@ -60,6 +61,18 @@ describe("draftFromForm", () => {
   });
 });
 
+describe("reminder times", () => {
+  it("sorts, dedupes and keeps only valid minutes", () => {
+    const result = draftFromForm(form({ mode: "deadline", remind: [30, 5, 5, 0, 2000, 10] }));
+    expect(result.ok && result.draft.remind_minutes).toEqual([5, 10, 30]);
+  });
+
+  it("allows no reminders at all", () => {
+    const result = draftFromForm(form({ mode: "deadline", remind: [] }));
+    expect(result.ok && result.draft.remind_minutes).toEqual([]);
+  });
+});
+
 describe("formFromTodo", () => {
   it("round-trips a window", () => {
     const draft = draftFromForm(form({ mode: "window", date: "2026-12-14", start: "09:30", end: "10:15" }));
@@ -71,6 +84,7 @@ describe("formFromTodo", () => {
       date: "2026-12-14",
       start: "09:30",
       end: "10:15",
+      remind: [10],
     });
   });
 });

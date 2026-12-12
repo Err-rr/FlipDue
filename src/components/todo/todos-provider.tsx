@@ -6,7 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { getSupabase } from "@/lib/supabase/client";
 import { sortTodos, type Todo, type TodoDraft } from "@/lib/todos";
 
-const COLUMNS = "id,title,time_mode,starts_at,due_at,done_at,created_at";
+const COLUMNS = "id,title,time_mode,starts_at,due_at,done_at,created_at,remind_minutes";
 
 type Status = "unconfigured" | "loading" | "signed-out" | "ready" | "error";
 

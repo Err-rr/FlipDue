@@ -11,10 +11,12 @@ export type Todo = {
   due_at: string | null;
   done_at: string | null;
   created_at: string;
+  /** Minutes before the deadline (or window start) to send a Telegram reminder. */
+  remind_minutes: number[];
 };
 
 /** What a new or edited to-do needs; the database fills in the rest. */
-export type TodoDraft = Pick<Todo, "title" | "time_mode" | "starts_at" | "due_at">;
+export type TodoDraft = Pick<Todo, "title" | "time_mode" | "starts_at" | "due_at" | "remind_minutes">;
 
 export type TodoState =
   | "done"

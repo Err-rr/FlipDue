@@ -14,6 +14,7 @@ const todo = (over: Partial<Todo>): Todo => ({
   due_at: null,
   done_at: null,
   created_at: at(9),
+  remind_minutes: [10],
   ...over,
 });
 
