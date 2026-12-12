@@ -1,3 +1,4 @@
+import type { Repeat } from "./repeat";
 import { pad2, type HourFormat } from "./time";
 
 export type TimeMode = "none" | "deadline" | "window";
@@ -13,10 +14,14 @@ export type Todo = {
   created_at: string;
   /** Minutes before the deadline (or window start) to send a Telegram reminder. */
   remind_minutes: number[];
+  /** Null when it doesn't repeat. Ticking a repeating to-do creates the next one. */
+  repeat: Repeat | null;
+  /** For weekly: 0 = Sunday … 6 = Saturday. */
+  repeat_weekdays: number[] | null;
 };
 
 /** What a new or edited to-do needs; the database fills in the rest. */
-export type TodoDraft = Pick<Todo, "title" | "time_mode" | "starts_at" | "due_at" | "remind_minutes">;
+export type TodoDraft = Pick<Todo, "title" | "time_mode" | "starts_at" | "due_at" | "remind_minutes" | "repeat" | "repeat_weekdays">;
 
 export type TodoState =
   | "done"

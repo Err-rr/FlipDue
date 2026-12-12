@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { draftFromForm, emptyForm, formFromTodo, localIso, type TodoForm } from "./todo-form";
+import { draftFromForm, emptyForm, formFromTodo, localIso, weekdayOf, type TodoForm } from "./todo-form";
 
 const NOW = new Date(2026, 11, 12, 14, 23).getTime();
 const form = (over: Partial<TodoForm>): TodoForm => ({ ...emptyForm(NOW), title: "Task", ...over });
 
 describe("emptyForm", () => {
   it("defaults to the next full hour for one hour", () => {
-    expect(emptyForm(NOW)).toEqual({ title: "", mode: "none", date: "2026-12-12", start: "15:00", end: "16:00", remind: [10] });
+    expect(emptyForm(NOW)).toEqual({ title: "", mode: "none", date: "2026-12-12", start: "15:00", end: "16:00", remind: [10], repeat: null, weekdays: [] });
   });
 
   it("rolls over to tomorrow late at night", () => {
@@ -33,7 +33,7 @@ describe("draftFromForm", () => {
   it("drops times for a plain to-do", () => {
     expect(draftFromForm(form({ title: " Buy milk " }))).toEqual({
       ok: true,
-      draft: { title: "Buy milk", time_mode: "none", starts_at: null, due_at: null, remind_minutes: [10] },
+      draft: { title: "Buy milk", time_mode: "none", starts_at: null, due_at: null, remind_minutes: [10], repeat: null, repeat_weekdays: null },
     });
   });
 
@@ -47,6 +47,8 @@ describe("draftFromForm", () => {
         starts_at: null,
         due_at: new Date(2026, 11, 12, 14, 0).toISOString(),
         remind_minutes: [10],
+        repeat: null,
+        repeat_weekdays: null,
       },
     });
   });
@@ -73,6 +75,34 @@ describe("reminder times", () => {
   });
 });
 
+describe("repeat", () => {
+  it("keeps weekdays only for weekly, sorted Monday first", () => {
+    const weekly = draftFromForm(form({ mode: "deadline", repeat: "weekly", weekdays: [0, 4, 4] }));
+    expect(weekly.ok && [weekly.draft.repeat, weekly.draft.repeat_weekdays]).toEqual(["weekly", [4, 0]]);
+    const monthly = draftFromForm(form({ mode: "deadline", repeat: "monthly", weekdays: [4] }));
+    expect(monthly.ok && [monthly.draft.repeat, monthly.draft.repeat_weekdays]).toEqual(["monthly", null]);
+  });
+
+  it("needs a day for weekly", () => {
+    expect(draftFromForm(form({ mode: "deadline", repeat: "weekly", weekdays: [] }))).toEqual({
+      ok: false,
+      error: "Pick at least one day.",
+    });
+  });
+
+  it("drops the repeat when there's no time", () => {
+    const plain = draftFromForm(form({ mode: "none", repeat: "daily" }));
+    expect(plain.ok && plain.draft.repeat).toBeNull();
+  });
+});
+
+describe("weekdayOf", () => {
+  it("reads the weekday of a date", () => {
+    expect(weekdayOf("2026-12-17")).toBe(4); // Thursday
+    expect(weekdayOf("nope")).toBeNull();
+  });
+});
+
 describe("formFromTodo", () => {
   it("round-trips a window", () => {
     const draft = draftFromForm(form({ mode: "window", date: "2026-12-14", start: "09:30", end: "10:15" }));
@@ -85,6 +115,15 @@ describe("formFromTodo", () => {
       start: "09:30",
       end: "10:15",
       remind: [10],
+      repeat: null,
+      weekdays: [],
     });
+  });
+
+  it("round-trips a weekly repeat", () => {
+    const draft = draftFromForm(form({ mode: "deadline", repeat: "weekly", weekdays: [5, 1] }));
+    if (!draft.ok) throw new Error("expected ok");
+    const todo = { ...draft.draft, id: "1", done_at: null, created_at: "" };
+    expect(formFromTodo(todo, NOW)).toMatchObject({ repeat: "weekly", weekdays: [1, 5] });
   });
 });
