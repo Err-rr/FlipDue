@@ -15,7 +15,7 @@ export function DurationFlip({ ms, round = "down", className = "" }: DurationFli
       <FlipDisplay
         groups={[{ value: "" }, { value: "" }]}
         cardWidth="var(--flip-w)"
-        className={`${className} [--flip-w:min(34vw,52vh)] portrait:[--flip-w:min(72vw,30vh)]`}
+        className={`portrait:flex-col ${className} [--flip-w:min(34vw,52vh)] portrait:[--flip-w:min(72vw,30vh)]`}
       />
     );
   }
