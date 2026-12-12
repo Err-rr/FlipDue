@@ -3,6 +3,8 @@
 import { X } from "lucide-react";
 import { useState } from "react";
 import { GoogleButton } from "@/components/auth/google-button";
+import { TelegramConnect } from "@/components/telegram/telegram-connect";
+import { useTelegram } from "@/components/telegram/use-telegram";
 import { useNow } from "@/hooks/use-now";
 import { emptyForm } from "@/lib/todo-form";
 import type { HourFormat } from "@/lib/time";
@@ -15,9 +17,15 @@ export function TodoPanel({ format, onClose }: { format: HourFormat; onClose: ()
   const now = useNow(30_000);
   const { status, todos, add } = useTodos();
   const [showDone, setShowDone] = useState(false);
+  const telegram = useTelegram();
 
   const open = todos.filter((t) => !t.done_at);
   const done = todos.filter((t) => t.done_at);
+  // Nudge towards Telegram only once there's something it could remind about.
+  const nudge =
+    status === "ready" &&
+    open.some((t) => t.due_at) &&
+    ["off", "pending", "error"].includes(telegram.state.status);
 
   return (
     <aside
@@ -107,6 +115,10 @@ export function TodoPanel({ format, onClose }: { format: HourFormat; onClose: ()
           </>
         )}
       </div>
+
+      {nudge && (
+        <TelegramConnect {...telegram} className="bg-bg/40 px-5 py-4" />
+      )}
     </aside>
   );
 }
