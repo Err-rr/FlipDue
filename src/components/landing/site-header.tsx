@@ -10,6 +10,9 @@ export function SiteHeader() {
         <a href="#how" className="hidden transition-colors hover:text-fg sm:inline">
           How it works
         </a>
+        <Link href="/login" className="transition-colors hover:text-fg">
+          Sign in
+        </Link>
         <Link
           href="/clock"
           className="rounded-full border border-line px-4 py-1.5 text-fg transition-colors hover:border-line-strong"
