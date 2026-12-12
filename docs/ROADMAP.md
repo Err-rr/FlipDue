@@ -10,7 +10,7 @@
 - [x] Chime and notification when a timer ends; badge for running timers
 - [x] Landing page, app icon, web app manifest
 
-## Phase 2: Login and private to-dos ✅
+## Phase 2: Login and private to-dos (built; waiting on the first real sign-in test)
 - [x] Supabase project + Google login
 - [x] Tables: profiles, todos; row-level security so each list is private (checked locally)
 - [x] To-do panel next to the clock: add, edit, done, delete
