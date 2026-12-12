@@ -7,6 +7,7 @@ import { Toolbar, ToolbarButton, ToolbarDivider } from "@/components/ui/toolbar"
 import { useFullscreen } from "@/hooks/use-fullscreen";
 import { useIdle } from "@/hooks/use-idle";
 import { useStoredState } from "@/hooks/use-stored-state";
+import { useWakeLock } from "@/hooks/use-wake-lock";
 import type { HourFormat } from "@/lib/time";
 
 export function ClockScreen() {
@@ -14,6 +15,7 @@ export function ClockScreen() {
   const [showSeconds, setShowSeconds] = useStoredState("clock.seconds", false);
   const idle = useIdle(3000);
   const fullscreen = useFullscreen();
+  useWakeLock(true);
   const chrome = `transition-opacity duration-500 ${idle ? "pointer-events-none opacity-0" : "opacity-100"}`;
 
   return (
