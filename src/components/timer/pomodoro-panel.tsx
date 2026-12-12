@@ -1,0 +1,73 @@
+"use client";
+
+import { Button } from "@/components/ui/button";
+import { useNow } from "@/hooks/use-now";
+import { usePomodoro } from "@/hooks/use-timers";
+import { ensureNotificationPermission } from "@/lib/alert";
+import {
+  countdownRemaining,
+  nextPomodoroPhase,
+  pauseCountdown,
+  resetPomodoro,
+  startCountdown,
+} from "@/lib/timers";
+import { DurationFlip } from "./duration-flip";
+
+const PHASE_LABEL = { focus: "Focus", short: "Short break", long: "Long break" } as const;
+
+export function PomodoroPanel() {
+  const now = useNow(250);
+  const [pomodoro, setPomodoro] = usePomodoro();
+  const { timer, phase, round, settings } = pomodoro;
+  const remaining = now === null ? null : countdownRemaining(timer, now);
+
+  const start = () => {
+    ensureNotificationPermission();
+    setPomodoro((p) => ({ ...p, timer: startCountdown(p.timer, Date.now()) }));
+  };
+  const pause = () => setPomodoro((p) => ({ ...p, timer: pauseCountdown(p.timer, Date.now()) }));
+
+  return (
+    <div className="flex flex-col items-center gap-10">
+      <div className="flex flex-col items-center gap-3">
+        <p className="font-mono text-xs uppercase tracking-[0.2em] text-muted">
+          <span className={phase === "focus" ? "text-fg" : "text-accent"}>{PHASE_LABEL[phase]}</span>
+          <span className="text-faint">
+            {" "}
+            · Round {round} of {settings.rounds}
+          </span>
+        </p>
+        <ol className="flex gap-1.5" aria-label="Rounds">
+          {Array.from({ length: settings.rounds }, (_, i) => (
+            <li
+              key={i}
+              className={`h-1 w-6 rounded-full ${
+                i + 1 < round || (i + 1 === round && phase !== "focus") ? "bg-muted" : i + 1 === round ? "bg-faint" : "bg-line"
+              }`}
+            />
+          ))}
+        </ol>
+      </div>
+
+      <DurationFlip ms={remaining} round="up" />
+
+      <div className="flex gap-3">
+        {timer.status === "running" ? (
+          <Button variant="primary" onClick={pause}>
+            Pause
+          </Button>
+        ) : (
+          <Button variant="primary" onClick={start}>
+            {timer.status === "paused" ? "Resume" : "Start"}
+          </Button>
+        )}
+        <Button onClick={() => setPomodoro(nextPomodoroPhase)}>Skip</Button>
+        <Button onClick={() => setPomodoro(resetPomodoro)}>Reset</Button>
+      </div>
+
+      <p className="text-xs text-faint">
+        {settings.focusMin} min focus · {settings.shortMin} min break · {settings.longMin} min long break
+      </p>
+    </div>
+  );
+}
