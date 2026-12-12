@@ -15,3 +15,14 @@ createdb fd_test
 ```bash
 psql -v ON_ERROR_STOP=1 -d fd_test -f supabase/tests/mock-supabase.sql -f supabase/migrations/20261212170000_profiles_and_todos.sql -f supabase/migrations/20261212180000_grant_data_api_access.sql -f supabase/migrations/20261212190000_telegram_reminders.sql -f supabase/tests/rls-check.sql -f supabase/tests/telegram-check.sql
 ```
+
+The cron job needs Supabase's `pg_cron`, `pg_net` and Vault, so locally it runs
+against small stand-ins instead (this checks the SQL, not the real scheduler):
+
+```bash
+sed '/^create extension/d' supabase/migrations/20261212200000_reminder_cron.sql > /tmp/flipdue-cron.sql
+```
+
+```bash
+psql -v ON_ERROR_STOP=1 -d fd_test -f supabase/tests/cron-stub.sql -f supabase/tests/cron-check.sql
+```
