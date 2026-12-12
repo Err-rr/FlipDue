@@ -27,9 +27,11 @@
 - [x] Each person's time zone kept in sync for message times
 - [ ] Moved to later: countdown timers also ping Telegram when they end
 
-## Phase 4: Repeating to-dos
-- [ ] Daily, weekly (chosen days), monthly, yearly (RRULE)
-- [ ] Completing one schedules the next
+## Phase 4: Repeating to-dos (built; waiting on the database update and a first real test)
+- [x] Daily, weekly (chosen days), monthly, yearly, in each person's time zone
+- [x] Ticking one done creates the next (in the database, so the Telegram Done button does it too)
+- [x] Missed ones are skipped; monthly from the 31st doesn't drift; unticking removes the untouched copy
+- [x] Reminders follow each new copy, and the Telegram message says how it repeats
 
 ## Phase 5: Polish
 - [ ] Install guides for Android and iPhone
