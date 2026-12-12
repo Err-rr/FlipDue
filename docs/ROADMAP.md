@@ -10,13 +10,13 @@
 - [x] Chime and notification when a timer ends; badge for running timers
 - [x] Landing page, app icon, web app manifest
 
-## Phase 2: Login and private to-dos
-- [ ] Supabase project + Google login (you: create project and Google OAuth client)
-- [ ] Tables: profiles, todos, reminders; row-level security so each list is private
-- [ ] To-do panel next to the clock: add, edit, done, delete
-- [ ] Time modes: none, "before X", "between X and Y"
-- [ ] Next deadline shown under the clock and in the compact overlay
-- [ ] Live sync between phone and laptop
+## Phase 2: Login and private to-dos ✅
+- [x] Supabase project + Google login
+- [x] Tables: profiles, todos; row-level security so each list is private (checked locally)
+- [x] To-do panel next to the clock: add, edit, done, delete
+- [x] Time modes: none, "before X", "between X and Y"
+- [x] Next deadline shown under the clock and in the compact overlay
+- [x] Live sync between phone and laptop
 
 ## Phase 3: Telegram reminders
 - [ ] Bot `@FlipDueBot` (you: create it in BotFather, add the token to the dashboard)
