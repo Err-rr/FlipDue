@@ -1,0 +1,61 @@
+"use client";
+
+import { useState } from "react";
+
+type FlipCardProps = {
+  value: string;
+  /** Small label in the card's top-left corner, e.g. "PM". */
+  corner?: string | null;
+  className?: string;
+};
+
+/**
+ * One split-flap card. When `value` changes, the top flap falls to reveal
+ * the new value, then the bottom flap lands on top of the old one.
+ */
+export function FlipCard({ value, corner, className = "" }: FlipCardProps) {
+  const [current, setCurrent] = useState(value);
+  const [previous, setPrevious] = useState(value);
+
+  // Adjust state while rendering (React's recommended way to react to a
+  // prop change) so the flap animation starts in the same frame.
+  if (value !== current) {
+    setPrevious(current);
+    setCurrent(value);
+  }
+
+  const flipping = previous !== current;
+
+  return (
+    <div className={`flip-card ${className}`} role="img" aria-label={value}>
+      <div className="flip-half flip-top" aria-hidden>
+        <span>{current}</span>
+      </div>
+      <div className="flip-half flip-bottom" aria-hidden>
+        <span>{previous}</span>
+      </div>
+
+      {flipping && (
+        <>
+          <div key={`t-${current}`} className="flip-half flip-top flip-flap-top" aria-hidden>
+            <span>{previous}</span>
+          </div>
+          <div
+            key={`b-${current}`}
+            className="flip-half flip-bottom flip-flap-bottom"
+            onAnimationEnd={() => setPrevious(current)}
+            aria-hidden
+          >
+            <span>{current}</span>
+          </div>
+        </>
+      )}
+
+      {corner && (
+        <span className="flip-corner" aria-hidden>
+          {corner}
+        </span>
+      )}
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Inter_Tight } from "next/font/google";
 import "./globals.css";
+import "@/components/flip/flip-card.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
