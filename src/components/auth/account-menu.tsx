@@ -3,11 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { signOut } from "@/lib/supabase/auth";
+import { TelegramConnect } from "@/components/telegram/telegram-connect";
+import { useTelegram } from "@/components/telegram/use-telegram";
 
-/** Avatar in the clock header; opens a small menu with sign-out. */
-export function AccountMenu() {
+/** Avatar in the clock header; opens a small menu with Telegram and sign-out. */
+export function AccountMenu({ onOpenChange }: { onOpenChange?: (open: boolean) => void }) {
   const auth = useAuth();
+  const telegram = useTelegram();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => onOpenChange?.(open), [open, onOpenChange]);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -41,11 +46,12 @@ export function AccountMenu() {
         )}
       </button>
       {open && (
-        <div className="absolute right-0 top-10 z-20 w-56 rounded-xl border border-line bg-surface p-1 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)]">
+        <div className="absolute right-0 top-10 z-20 w-64 rounded-xl border border-line bg-surface p-1 shadow-[0_16px_40px_-12px_rgb(0_0_0/0.8)]">
           <div className="px-3 py-2">
             <p className="truncate text-sm text-fg">{name}</p>
             {user.email && <p className="truncate text-xs text-muted">{user.email}</p>}
           </div>
+          <TelegramConnect {...telegram} />
           <button
             type="button"
             onClick={() => {
