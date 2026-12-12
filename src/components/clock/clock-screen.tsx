@@ -1,12 +1,16 @@
 "use client";
 
-import { Maximize, Minimize, PictureInPicture2 } from "lucide-react";
+import { ListTodo, Maximize, Minimize, PictureInPicture2 } from "lucide-react";
 import Link from "next/link";
+import { AccountMenu } from "@/components/auth/account-menu";
 import { CompactClock, compactSize } from "@/components/clock/compact-clock";
 import { FlipClock } from "@/components/flip/flip-clock";
 import { TimerBadge } from "@/components/timer/timer-badge";
 import { TimerPanel } from "@/components/timer/timer-panel";
 import { TimerWatcher } from "@/components/timer/timer-watcher";
+import { NextDue } from "@/components/todo/next-due";
+import { TodoPanel } from "@/components/todo/todo-panel";
+import { TodosProvider } from "@/components/todo/todos-provider";
 import { Toolbar, ToolbarButton, ToolbarDivider } from "@/components/ui/toolbar";
 import { useFullscreen } from "@/hooks/use-fullscreen";
 import { useIdle } from "@/hooks/use-idle";
@@ -19,6 +23,7 @@ export function ClockScreen() {
   const [mode, setMode] = useStoredState<"clock" | "timer">("clock.mode", "clock");
   const [format, setFormat] = useStoredState<HourFormat>("clock.format", "24h");
   const [showSeconds, setShowSeconds] = useStoredState("clock.seconds", false);
+  const [todosOpen, setTodosOpen] = useStoredState("clock.todos", false);
   const idle = useIdle(3000);
   const fullscreen = useFullscreen();
   const pip = usePictureInPicture();
@@ -26,93 +31,124 @@ export function ClockScreen() {
   const chrome = `transition-opacity duration-500 ${idle ? "pointer-events-none opacity-0" : "opacity-100"}`;
 
   return (
-    <div className={`relative flex min-h-dvh flex-1 flex-col ${idle ? "cursor-none" : ""}`}>
-      <header className={`flex items-center justify-between px-6 py-5 ${chrome}`}>
-        <Link href="/" className="font-display text-sm font-semibold tracking-tight text-muted hover:text-fg">
-          FlipDue
-        </Link>
-        {mode === "clock" && <TimerBadge onOpen={() => setMode("timer")} />}
-      </header>
+    <TodosProvider>
+      <div className="flex min-h-dvh flex-1">
+        <div
+          className={`relative flex min-w-0 flex-1 flex-col ${idle && !todosOpen ? "cursor-none" : ""}`}
+        >
+          <header className={`flex items-center justify-between gap-4 px-6 py-5 ${chrome}`}>
+            <Link
+              href="/"
+              className="font-display text-sm font-semibold tracking-tight text-muted hover:text-fg"
+            >
+              FlipDue
+            </Link>
+            <div className="flex items-center gap-3">
+              {mode === "clock" && <TimerBadge onOpen={() => setMode("timer")} />}
+              <AccountMenu />
+            </div>
+          </header>
 
-      <main className="flex flex-1 items-center justify-center px-4">
-        {mode === "timer" ? (
-          <TimerPanel />
-        ) : (
-          /* Side by side on wide screens, stacked on portrait phones. */
-          <FlipClock
-          format={format}
-          showSeconds={showSeconds}
-          cardWidth="var(--flip-w)"
-          className={`portrait:flex-col ${
-            showSeconds
-              ? "[--flip-w:min(28vw,58vh)] portrait:[--flip-w:min(60vw,24vh)]"
-              : "[--flip-w:min(40vw,68vh)] portrait:[--flip-w:min(76vw,34vh)]"
-          }`}
-          />
+          {/* A size container, so the cards shrink when the to-do panel takes room. */}
+          <main className="@container flex flex-1 flex-col items-center justify-center gap-8 px-4">
+            {mode === "timer" ? (
+              <TimerPanel />
+            ) : (
+              <>
+                {/* Side by side on wide screens, stacked on portrait phones. */}
+                <FlipClock
+                  format={format}
+                  showSeconds={showSeconds}
+                  cardWidth="var(--flip-w)"
+                  className={`portrait:flex-col ${
+                    showSeconds
+                      ? "[--flip-w:min(28cqw,54vh)] portrait:[--flip-w:min(60cqw,22vh)]"
+                      : "[--flip-w:min(40cqw,62vh)] portrait:[--flip-w:min(76cqw,31vh)]"
+                  }`}
+                />
+                <NextDue format={format} />
+              </>
+            )}
+          </main>
+
+          <footer className={`flex justify-center px-4 pb-8 ${chrome}`}>
+            <Toolbar aria-label="Clock controls" className="max-w-full overflow-x-auto">
+              <ToolbarButton label="Clock" active={mode === "clock"} onClick={() => setMode("clock")}>
+                Clock
+              </ToolbarButton>
+              <ToolbarButton label="Timer" active={mode === "timer"} onClick={() => setMode("timer")}>
+                Timer
+              </ToolbarButton>
+              <ToolbarButton
+                label="To-dos"
+                active={todosOpen}
+                onClick={() => setTodosOpen((o) => !o)}
+                icon={<ListTodo size={15} strokeWidth={1.75} />}
+              />
+              {mode === "clock" && (
+                <>
+                  <ToolbarDivider />
+                  <ToolbarButton label="24-hour" active={format === "24h"} onClick={() => setFormat("24h")}>
+                    24h
+                  </ToolbarButton>
+                  <ToolbarButton label="12-hour" active={format === "12h"} onClick={() => setFormat("12h")}>
+                    12h
+                  </ToolbarButton>
+                  <ToolbarButton
+                    label="Show seconds"
+                    active={showSeconds}
+                    onClick={() => setShowSeconds((s) => !s)}
+                  >
+                    Sec
+                  </ToolbarButton>
+                </>
+              )}
+              {pip.supported && (
+                <>
+                  <ToolbarDivider />
+                  <ToolbarButton
+                    label={pip.pipWindow ? "Close compact overlay" : "Compact overlay"}
+                    active={pip.pipWindow !== null}
+                    onClick={() => (pip.pipWindow ? pip.close() : pip.open(compactSize(showSeconds)))}
+                    icon={<PictureInPicture2 size={15} strokeWidth={1.75} />}
+                  />
+                </>
+              )}
+              {fullscreen.supported && (
+                <>
+                  <ToolbarDivider />
+                  <ToolbarButton
+                    label={fullscreen.active ? "Exit full screen" : "Full screen"}
+                    active={fullscreen.active}
+                    onClick={fullscreen.toggle}
+                    icon={
+                      fullscreen.active ? (
+                        <Minimize size={15} strokeWidth={1.75} />
+                      ) : (
+                        <Maximize size={15} strokeWidth={1.75} />
+                      )
+                    }
+                  />
+                </>
+              )}
+            </Toolbar>
+          </footer>
+        </div>
+
+        {/* Beside the clock on large screens; covers it on phones and tablets. */}
+        {todosOpen && (
+          <div className="fixed inset-0 z-30 lg:static lg:z-auto lg:w-[380px] lg:shrink-0">
+            <div className="h-full lg:sticky lg:top-0 lg:h-dvh">
+              <TodoPanel format={format} onClose={() => setTodosOpen(false)} />
+            </div>
+          </div>
         )}
-      </main>
 
-      <footer className={`flex justify-center px-4 pb-8 ${chrome}`}>
-        <Toolbar aria-label="Clock controls">
-          <ToolbarButton label="Clock" active={mode === "clock"} onClick={() => setMode("clock")}>
-            Clock
-          </ToolbarButton>
-          <ToolbarButton label="Timer" active={mode === "timer"} onClick={() => setMode("timer")}>
-            Timer
-          </ToolbarButton>
-          {mode === "clock" && (
-            <>
-              <ToolbarDivider />
-              <ToolbarButton label="24-hour" active={format === "24h"} onClick={() => setFormat("24h")}>
-                24h
-              </ToolbarButton>
-              <ToolbarButton label="12-hour" active={format === "12h"} onClick={() => setFormat("12h")}>
-                12h
-              </ToolbarButton>
-              <ToolbarButton
-                label="Show seconds"
-                active={showSeconds}
-                onClick={() => setShowSeconds((s) => !s)}
-              >
-                Sec
-              </ToolbarButton>
-            </>
-          )}
-          {pip.supported && (
-            <>
-              <ToolbarDivider />
-              <ToolbarButton
-                label={pip.pipWindow ? "Close compact overlay" : "Compact overlay"}
-                active={pip.pipWindow !== null}
-                onClick={() => (pip.pipWindow ? pip.close() : pip.open(compactSize(showSeconds)))}
-                icon={<PictureInPicture2 size={15} strokeWidth={1.75} />}
-              />
-            </>
-          )}
-          {fullscreen.supported && (
-            <>
-              <ToolbarDivider />
-              <ToolbarButton
-                label={fullscreen.active ? "Exit full screen" : "Full screen"}
-                active={fullscreen.active}
-                onClick={fullscreen.toggle}
-                icon={
-                  fullscreen.active ? (
-                    <Minimize size={15} strokeWidth={1.75} />
-                  ) : (
-                    <Maximize size={15} strokeWidth={1.75} />
-                  )
-                }
-              />
-            </>
-          )}
-        </Toolbar>
-      </footer>
-
-      <TimerWatcher />
-      {pip.pipWindow && (
-        <CompactClock target={pip.pipWindow} format={format} showSeconds={showSeconds} />
-      )}
-    </div>
+        <TimerWatcher />
+        {pip.pipWindow && (
+          <CompactClock target={pip.pipWindow} format={format} showSeconds={showSeconds} />
+        )}
+      </div>
+    </TodosProvider>
   );
 }
