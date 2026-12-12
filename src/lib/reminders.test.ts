@@ -56,6 +56,13 @@ describe("reminder text", () => {
     expect(reminderText(gym, NOW, IST)).toBe("⏰ <b>Gym</b>\n14:10–15:10 · starts in 10 min");
   });
 
+  it("says how it repeats", () => {
+    expect(reminderText(todo({ due_at: min(10), repeat: "weekly", repeat_weekdays: [4] }), NOW, IST)).toMatch(
+      /\n↻ every Thu$/,
+    );
+    expect(reminderText(todo({ due_at: min(10), repeat: null }), NOW, IST)).not.toContain("↻");
+  });
+
   it("names the day when it isn't today", () => {
     expect(whenText(todo({ due_at: min(60 * 24) }), NOW, IST)).toBe("tomorrow before 14:00");
     expect(whenText(todo({ due_at: min(60 * 24 * 3) }), NOW, IST)).toBe("Tue before 14:00");

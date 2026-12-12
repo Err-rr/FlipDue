@@ -1,3 +1,4 @@
+import { repeatLabel } from "./repeat";
 import { relativeTo, type Todo } from "./todos";
 
 /** A to-do as the reminder job sees it (server side, across all users). */
@@ -5,7 +6,7 @@ export type ReminderTodo = Pick<Todo, "id" | "title" | "time_mode" | "starts_at"
   user_id: string;
   remind_minutes: number[];
   snoozed_until: string | null;
-};
+} & Partial<Pick<Todo, "repeat" | "repeat_weekdays">>;
 
 export const REMINDER_CHOICES = [5, 10, 15, 30, 60] as const;
 export const DEFAULT_REMINDERS = [10];
@@ -96,7 +97,12 @@ export function reminderText(
   }
 
   const lead = kind === "snooze" ? "⏰ Again:" : "⏰";
-  return `${lead} ${title}\n${[when, left].filter(Boolean).join(" · ")}`;
+  const repeats = repeatLabel(
+    { repeat: todo.repeat ?? null, repeat_weekdays: todo.repeat_weekdays ?? null, due_at: todo.due_at },
+    timeZone,
+  );
+  const text = `${lead} ${title}\n${[when, left].filter(Boolean).join(" · ")}`;
+  return repeats ? `${text}\n↻ ${repeats}` : text;
 }
 
 // ── Telegram buttons ─────────────────────────────────────────────────────────
