@@ -1,0 +1,71 @@
+import { pad2 } from "./time";
+import type { TimeMode, Todo, TodoDraft } from "./todos";
+
+/** What the to-do form edits: plain strings, as <input type="date|time"> gives them. */
+export type TodoForm = {
+  title: string;
+  mode: TimeMode;
+  date: string; // YYYY-MM-DD
+  start: string; // HH:MM, window only
+  end: string; // HH:MM, the deadline or the window's end
+};
+
+const dateInput = (d: Date) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+const timeInput = (d: Date) => `${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+
+/** A fresh form: today, from the next full hour to the hour after. */
+export function emptyForm(now: number): TodoForm {
+  const start = new Date(now);
+  start.setHours(start.getHours() + 1, 0, 0, 0);
+  const end = new Date(start);
+  end.setHours(end.getHours() + 1);
+  return { title: "", mode: "none", date: dateInput(start), start: timeInput(start), end: timeInput(end) };
+}
+
+/** The form for editing an existing to-do. */
+export function formFromTodo(todo: Todo, now: number): TodoForm {
+  const base = emptyForm(now);
+  const due = todo.due_at ? new Date(todo.due_at) : null;
+  const starts = todo.starts_at ? new Date(todo.starts_at) : null;
+  return {
+    title: todo.title,
+    mode: todo.time_mode,
+    date: due ? dateInput(due) : base.date,
+    start: starts ? timeInput(starts) : base.start,
+    end: due ? timeInput(due) : base.end,
+  };
+}
+
+/** Local date + time strings to an ISO timestamp, or null if either is malformed. */
+export function localIso(date: string, time: string): string | null {
+  const d = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const t = /^(\d{2}):(\d{2})$/.exec(time);
+  if (!d || !t) return null;
+  const value = new Date(+d[1], +d[2] - 1, +d[3], +t[1], +t[2]);
+  return Number.isNaN(value.getTime()) ? null : value.toISOString();
+}
+
+export type DraftResult = { ok: true; draft: TodoDraft } | { ok: false; error: string };
+
+/** Check the form and turn it into what the database stores. */
+export function draftFromForm(form: TodoForm): DraftResult {
+  const title = form.title.trim();
+  if (!title) return { ok: false, error: "Give it a name." };
+  if (title.length > 200) return { ok: false, error: "Keep the name under 200 characters." };
+
+  if (form.mode === "none") {
+    return { ok: true, draft: { title, time_mode: "none", starts_at: null, due_at: null } };
+  }
+
+  const due = localIso(form.date, form.end);
+  if (!due) return { ok: false, error: "Pick a date and time." };
+
+  if (form.mode === "deadline") {
+    return { ok: true, draft: { title, time_mode: "deadline", starts_at: null, due_at: due } };
+  }
+
+  const starts = localIso(form.date, form.start);
+  if (!starts) return { ok: false, error: "Pick a start time." };
+  if (Date.parse(starts) >= Date.parse(due)) return { ok: false, error: "The end has to be after the start." };
+  return { ok: true, draft: { title, time_mode: "window", starts_at: starts, due_at: due } };
+}
