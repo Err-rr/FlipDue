@@ -3,16 +3,16 @@
 import { Send } from "lucide-react";
 import type { useTelegram } from "./use-telegram";
 
-type Props = ReturnType<typeof useTelegram>;
+type Props = ReturnType<typeof useTelegram> & { className?: string };
 
 const link = "text-xs text-muted underline-offset-4 transition-colors hover:text-fg hover:underline";
 
 /** The Telegram row in the account menu: connect, finish in Telegram, or disconnect. */
-export function TelegramConnect({ state, connect, disconnect, cancel }: Props) {
+export function TelegramConnect({ state, connect, disconnect, cancel, className = "px-3 py-3" }: Props) {
   if (state.status === "unavailable") return null;
 
   return (
-    <div className="border-t border-line px-3 py-3">
+    <div className={`border-t border-line ${className}`}>
       <div className="flex items-center gap-2 text-sm text-fg">
         <Send aria-hidden className="size-3.5 text-muted" />
         Telegram reminders
