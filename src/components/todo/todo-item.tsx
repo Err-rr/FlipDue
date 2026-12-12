@@ -1,7 +1,8 @@
 "use client";
 
-import { Check, Pencil, Trash2 } from "lucide-react";
+import { Check, Pencil, Repeat, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { repeatLabel } from "@/lib/repeat";
 import { formFromTodo } from "@/lib/todo-form";
 import type { HourFormat } from "@/lib/time";
 import { describeTime, relativeTo, todoState, type Todo, type TodoState } from "@/lib/todos";
@@ -22,6 +23,7 @@ export function TodoItem({ todo, now, format }: { todo: Todo; now: number; forma
   const [editing, setEditing] = useState(false);
   const state = todoState(todo, now);
   const when = describeTime(todo, now, format);
+  const repeats = repeatLabel(todo);
 
   if (editing) {
     return (
@@ -72,6 +74,12 @@ export function TodoItem({ todo, now, format }: { todo: Todo; now: number; forma
           <p className={`mt-1 font-mono text-[11px] ${STATE_TEXT[state]}`}>
             {when}
             {relative && !done && <span className="text-faint"> · {relative}</span>}
+          </p>
+        )}
+        {repeats && (
+          <p className="mt-0.5 flex items-center gap-1 font-mono text-[11px] text-faint">
+            <Repeat aria-hidden size={10} strokeWidth={2} />
+            {repeats}
           </p>
         )}
       </div>
