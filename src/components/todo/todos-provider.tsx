@@ -46,6 +46,15 @@ export function TodosProvider({ children }: { children: ReactNode }) {
     );
   }, []);
 
+  // Reminders are written in the person's own time zone, so keep it current
+  // (it also follows them when they travel).
+  useEffect(() => {
+    const supabase = getSupabase();
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (!userId || !supabase || !zone) return;
+    supabase.from("profiles").update({ time_zone: zone }).eq("id", userId).neq("time_zone", zone).then(() => {});
+  }, [userId]);
+
   useEffect(() => {
     const supabase = getSupabase();
     if (!userId || !supabase) return;
