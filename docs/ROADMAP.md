@@ -18,8 +18,8 @@
 - [x] Next deadline shown under the clock and in the compact overlay
 - [x] Live sync between phone and laptop
 
-## Phase 3: Telegram reminders (built; waiting on the bot setup and a first real reminder)
-- [ ] Bot created in BotFather, token and secrets in Vercel, webhook set (you)
+## Phase 3: Telegram reminders ✅
+- [x] Bot `@FlipDueAppBot` created, secrets in Vercel, webhook set
 - [x] "Connect Telegram" linking from the account menu (one-time code, `/start` in the bot)
 - [x] Every-minute check: Supabase `pg_cron` calls `/api/cron/reminders` (Vercel's free cron is daily only)
 - [x] Done and Snooze 10m buttons in the message
