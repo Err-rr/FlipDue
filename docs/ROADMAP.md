@@ -40,6 +40,14 @@
 - [x] Test checklist for friends (`docs/TESTING.md`)
 - [ ] Friends test it; fix what they find
 
+## Design refresh ✅
+- [x] FlipDue logo (a flip card with an F) in the navbars and footer
+- [x] Hero: text on the left, live clock on the right
+- [x] Clock appearance panel: six themes (Graphite, Paper, Sand, Ink, Night, Dusk) and six fonts, saved per device; only the clock changes
+- [x] Info on cards: weekday, date, AM/PM and small seconds in the corners
+- [x] Turn the clock 90°
+- [x] Checked at phone, tablet and laptop sizes
+
 ## Later
 - Countdown timers also ping Telegram when they end
 - WhatsApp reminders
