@@ -6,7 +6,7 @@ import { DueChip } from "./due-chip";
 /** A sample Telegram reminder, drawn as it looks in the chat. */
 function ReminderPreview() {
   return (
-    <div className="w-[272px] rounded-2xl border border-line bg-[#141414]/95 p-3.5 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur">
+    <div className="w-[284px] rounded-2xl border border-line bg-[#141414]/95 p-3.5 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur">
       <div className="flex items-center gap-2 text-[11px] text-faint">
         <span className="flex size-5 items-center justify-center rounded-full bg-tint/[0.06]">
           <Send aria-hidden size={10} className="text-muted" />
@@ -16,7 +16,7 @@ function ReminderPreview() {
       <p className="mt-2.5 text-[13px] leading-snug text-fg">
         ⏰ <span className="font-semibold">Send Loom to Sud</span>
       </p>
-      <p className="mt-0.5 font-mono text-[11px] text-muted">before 20:00 · in 10 min · ↻ every Thu</p>
+      <p className="mt-0.5 font-mono text-[10.5px] tracking-tight text-muted">in 10 min · before 20:00 · ↻ every Thu</p>
       <div className="mt-3 grid grid-cols-2 gap-1.5">
         <span className="rounded-lg bg-tint/[0.05] py-1.5 text-center text-[11px] text-muted">✅ Done</span>
         <span className="rounded-lg bg-tint/[0.05] py-1.5 text-center text-[11px] text-muted">💤 Snooze 10m</span>
