@@ -33,12 +33,14 @@
 - [x] Missed ones are skipped; monthly from the 31st doesn't drift; unticking removes the untouched copy
 - [x] Reminders follow each new copy, and the Telegram message says how it repeats
 
-## Phase 5: Polish
-- [ ] Install page for Android, iPhone and laptops, with a one-tap install where the browser allows it
-- [ ] Friendly "page not found" and error pages
-- [ ] README for people using it and for running it locally
-- [ ] Test checklist for friends, and fixes from what they find
+## Phase 5: Polish (built; friends testing next)
+- [x] Install page for Android, iPhone and laptops, with a one-tap install where the browser allows it
+- [x] Friendly "page not found" and error pages
+- [x] README for people using it and for running it locally
+- [x] Test checklist for friends (`docs/TESTING.md`)
+- [ ] Friends test it; fix what they find
 
 ## Later
+- Countdown timers also ping Telegram when they end
 - WhatsApp reminders
 - Custom domain, store apps
