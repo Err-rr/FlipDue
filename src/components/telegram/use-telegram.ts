@@ -3,6 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { getSupabase } from "@/lib/supabase/client";
+import { telegramLinks } from "@/lib/telegram-links";
+
+type TelegramLinks = ReturnType<typeof telegramLinks>;
 
 /** The bot's @username, without the @. Unset means Telegram isn't set up yet. */
 export const BOT_USERNAME = process.env.NEXT_PUBLIC_TELEGRAM_BOT_USERNAME?.replace(/^@/, "") || null;
@@ -11,7 +14,7 @@ export type TelegramState =
   | { status: "unavailable" } // not signed in, or no bot configured
   | { status: "loading" }
   | { status: "off" }
-  | { status: "pending"; link: string } // code made, waiting for /start in Telegram
+  | { status: "pending"; links: TelegramLinks } // code made, waiting for /start in Telegram
   | { status: "connected" }
   | { status: "error"; message: string };
 
@@ -76,7 +79,7 @@ export function useTelegram() {
       return;
     }
     pendingSince.current = Date.now();
-    setState({ status: "pending", link: `https://t.me/${BOT_USERNAME}?start=${encodeURIComponent(data)}` });
+    setState({ status: "pending", links: telegramLinks(BOT_USERNAME, data) });
   }, []);
 
   const disconnect = useCallback(async () => {
