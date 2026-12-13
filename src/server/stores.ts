@@ -1,8 +1,10 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { ReminderTodo } from "@/lib/reminders";
+import type { TimerPing } from "@/lib/timer-pings";
 import type { BotStore } from "./telegram-bot";
 import { claimKey, type Recipient, type ReminderStore } from "./reminder-job";
+import type { TimerPingStore } from "./timer-ping-job";
 
 const COLUMNS = "id,user_id,title,time_mode,starts_at,due_at,done_at,remind_minutes,snoozed_until,repeat,repeat_weekdays";
 
@@ -64,6 +66,17 @@ export function reminderStore(db: SupabaseClient): ReminderStore {
       ) as { id: string }[];
       return rows.length > 0;
     },
+  };
+}
+
+export function timerPingStore(db: SupabaseClient): TimerPingStore {
+  return {
+    async claimDue(nowIso) {
+      return check(
+        await db.from("timer_pings").delete().lte("ends_at", nowIso).select("user_id,kind,ends_at,label"),
+      ) as TimerPing[];
+    },
+    recipients: reminderStore(db).recipients,
   };
 }
 
