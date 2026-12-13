@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { signOut } from "@/lib/supabase/auth";
@@ -52,6 +53,12 @@ export function AccountMenu({ onOpenChange }: { onOpenChange?: (open: boolean) =
             {user.email && <p className="truncate text-xs text-muted">{user.email}</p>}
           </div>
           <TelegramConnect {...telegram} />
+          <Link
+            href="/install"
+            className="block border-t border-line px-3 py-2 text-sm text-muted transition-colors hover:bg-white/[0.04] hover:text-fg"
+          >
+            Install on your phone
+          </Link>
           <button
             type="button"
             onClick={() => {
