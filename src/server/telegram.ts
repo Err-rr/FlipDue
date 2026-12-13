@@ -10,13 +10,21 @@ export type Telegram = {
 
 export function telegramClient(token: string, fetchImpl: typeof fetch = fetch): Telegram {
   const call = async (method: string, body: Record<string, unknown>) => {
-    const res = await fetchImpl(`https://api.telegram.org/bot${token}/${method}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    });
-    const json = (await res.json().catch(() => null)) as { ok?: boolean; result?: { message_id?: number } } | null;
-    return json?.ok ? json.result : null;
+    try {
+      const res = await fetchImpl(`https://api.telegram.org/bot${token}/${method}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(body),
+        signal: AbortSignal.timeout(10_000),
+      });
+      const json = (await res.json().catch(() => null)) as { ok?: boolean; result?: { message_id?: number } } | null;
+      return json?.ok ? json.result : null;
+    } catch {
+      // A network failure for one message must not stop the rest. Log only the
+      // method: the request URL holds the bot token.
+      console.error(`telegram ${method} failed`);
+      return null;
+    }
   };
 
   return {
