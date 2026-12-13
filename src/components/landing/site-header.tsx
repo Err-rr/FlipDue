@@ -7,9 +7,12 @@ export function SiteHeader() {
         FlipDue
       </Link>
       <nav className="flex items-center gap-6 text-sm text-muted">
-        <a href="#how" className="hidden transition-colors hover:text-fg sm:inline">
+        <Link href="/#how" className="hidden transition-colors hover:text-fg sm:inline">
           How it works
-        </a>
+        </Link>
+        <Link href="/install" className="hidden transition-colors hover:text-fg sm:inline">
+          Install
+        </Link>
         <Link href="/login" className="transition-colors hover:text-fg">
           Sign in
         </Link>
