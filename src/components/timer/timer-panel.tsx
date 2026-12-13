@@ -17,8 +17,8 @@ export function TimerPanel() {
   const [tab, setTab] = useStoredState<TabId>("timer.tab", "countdown");
 
   return (
-    <div className="flex w-full flex-col items-center gap-10">
-      <div role="tablist" aria-label="Timer type" className="flex gap-6 border-b border-line">
+    <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-5 sm:gap-8 py-2 short-wide:gap-3">
+      <div role="tablist" aria-label="Timer type" className="flex shrink-0 gap-6 border-b border-line">
         {TABS.map((t) => (
           <button
             key={t.id}
@@ -35,7 +35,7 @@ export function TimerPanel() {
         ))}
       </div>
 
-      <div role="tabpanel" className="flex w-full justify-center">
+      <div role="tabpanel" className="flex min-h-0 w-full flex-1 justify-center">
         {tab === "countdown" && <CountdownPanel />}
         {tab === "stopwatch" && <StopwatchPanel />}
         {tab === "pomodoro" && <PomodoroPanel />}

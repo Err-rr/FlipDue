@@ -11,7 +11,7 @@ import {
   startStopwatch,
   stopwatchElapsed,
 } from "@/lib/timers";
-import { DurationFlip } from "./duration-flip";
+import { DurationFlip, TIMER_CONTROLS } from "./duration-flip";
 
 const fmt = (ms: number) => {
   const p = durationParts(ms);
@@ -26,41 +26,43 @@ export function StopwatchPanel() {
   const running = stopwatch.status === "running";
 
   return (
-    <div className="flex flex-col items-center gap-10">
+    <div className="flex min-h-0 w-full flex-1 flex-col items-center gap-5 sm:gap-8 short-wide:flex-row short-wide:justify-center short-wide:gap-8">
       <DurationFlip ms={elapsed} />
 
-      <div className="flex gap-3">
-        {running ? (
-          <Button variant="primary" onClick={() => setStopwatch((s) => pauseStopwatch(s, Date.now()))}>
-            Pause
+      <div className={TIMER_CONTROLS}>
+        <div className="flex shrink-0 gap-3">
+          {running ? (
+            <Button variant="primary" onClick={() => setStopwatch((s) => pauseStopwatch(s, Date.now()))}>
+              Pause
+            </Button>
+          ) : (
+            <Button variant="primary" onClick={() => setStopwatch((s) => startStopwatch(s, Date.now()))}>
+              {stopwatch.status === "paused" ? "Resume" : "Start"}
+            </Button>
+          )}
+          <Button disabled={!running} onClick={() => setStopwatch((s) => lapStopwatch(s, Date.now()))}>
+            Lap
           </Button>
-        ) : (
-          <Button variant="primary" onClick={() => setStopwatch((s) => startStopwatch(s, Date.now()))}>
-            {stopwatch.status === "paused" ? "Resume" : "Start"}
+          <Button disabled={stopwatch.status === "idle"} onClick={() => setStopwatch(resetStopwatch())}>
+            Reset
           </Button>
-        )}
-        <Button disabled={!running} onClick={() => setStopwatch((s) => lapStopwatch(s, Date.now()))}>
-          Lap
-        </Button>
-        <Button disabled={stopwatch.status === "idle"} onClick={() => setStopwatch(resetStopwatch())}>
-          Reset
-        </Button>
-      </div>
+        </div>
 
-      {stopwatch.laps.length > 0 && (
-        <ol className="w-64 divide-y divide-line font-mono text-xs tabular-nums text-muted">
-          {stopwatch.laps
-            .map((total, i) => ({ n: i + 1, total, split: total - (stopwatch.laps[i - 1] ?? 0) }))
-            .reverse()
-            .map(({ n, total, split }) => (
-              <li key={n} className="flex justify-between py-2">
-                <span className="text-faint">Lap {n}</span>
-                <span>{fmt(split)}</span>
-                <span className="text-fg">{fmt(total)}</span>
-              </li>
-            ))}
-        </ol>
-      )}
+        {stopwatch.laps.length > 0 && (
+          <ol className="max-h-24 w-64 shrink-0 divide-y overflow-y-auto sm:max-h-40 short-wide:max-h-28 divide-line font-mono text-xs tabular-nums text-muted">
+            {stopwatch.laps
+              .map((total, i) => ({ n: i + 1, total, split: total - (stopwatch.laps[i - 1] ?? 0) }))
+              .reverse()
+              .map(({ n, total, split }) => (
+                <li key={n} className="flex justify-between py-2">
+                  <span className="text-faint">Lap {n}</span>
+                  <span>{fmt(split)}</span>
+                  <span className="text-fg">{fmt(total)}</span>
+                </li>
+              ))}
+          </ol>
+        )}
+      </div>
     </div>
   );
 }
