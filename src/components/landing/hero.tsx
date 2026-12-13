@@ -6,7 +6,7 @@ import { DueChip } from "./due-chip";
 /** A sample Telegram reminder, drawn as it looks in the chat. */
 function ReminderPreview() {
   return (
-    <div className="w-[260px] rounded-2xl border border-line bg-[#141414]/95 p-3.5 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur">
+    <div className="w-[272px] rounded-2xl border border-line bg-[#141414]/95 p-3.5 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur">
       <div className="flex items-center gap-2 text-[11px] text-faint">
         <span className="flex size-5 items-center justify-center rounded-full bg-tint/[0.06]">
           <Send aria-hidden size={10} className="text-muted" />
@@ -34,7 +34,7 @@ export function Hero() {
         className="pointer-events-none absolute inset-0 -z-10 [background-image:linear-gradient(to_right,rgb(255_255_255/0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgb(255_255_255/0.035)_1px,transparent_1px)] [background-size:72px_72px] [mask-image:radial-gradient(ellipse_70%_60%_at_60%_45%,black,transparent)]"
       />
 
-      <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 pb-24 pt-12 sm:pb-36 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12 lg:pb-32">
+      <div className="mx-auto grid max-w-6xl items-center gap-16 px-6 pb-12 pt-12 sm:pb-36 sm:pt-20 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:gap-12 lg:pb-32">
         {/* Words */}
         <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
           <p className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted">
@@ -75,7 +75,7 @@ export function Hero() {
               <DueChip />
             </div>
           </div>
-          <div className="absolute right-3 top-full hidden -translate-y-5 sm:block lg:-right-6">
+          <div className="absolute right-3 top-full hidden -translate-y-5 sm:block lg:right-0 xl:-right-6">
             <ReminderPreview />
           </div>
         </div>
