@@ -188,6 +188,9 @@ Everything runs on free plans.
   to-dos coming up, claims each reminder once (so nothing is sent twice) and
   messages the owner on Telegram. In the same run it sends "Timer done" for any
   countdown or Pomodoro whose saved end time has passed.
+- **Housekeeping**: once a night the database deletes scheduler logs older than
+  a week and other records that are no longer needed, so it stays well inside
+  Supabase's free plan.
 - **The bot**: Telegram posts every message and button press to
   `/api/telegram/webhook`, which links accounts and handles Done and Snooze.
 
