@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ListTodo, Maximize, Minimize, PictureInPicture2 } from "lucide-react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
+import { Logo } from "@/components/brand/logo";
 import { CompactClock, compactSize } from "@/components/clock/compact-clock";
 import { FlipClock } from "@/components/flip/flip-clock";
 import { TimerBadge } from "@/components/timer/timer-badge";
@@ -40,11 +41,8 @@ export function ClockScreen() {
           className={`relative flex min-w-0 flex-1 flex-col ${idle && !todosOpen ? "cursor-none" : ""}`}
         >
           <header className={`relative z-20 flex items-center justify-between gap-4 px-6 py-5 ${chrome}`}>
-            <Link
-              href="/"
-              className="font-display text-sm font-semibold tracking-tight text-muted hover:text-fg"
-            >
-              FlipDue
+            <Link href="/" aria-label="FlipDue home" className="text-sm text-muted transition-colors hover:text-fg">
+              <Logo markClassName="size-6" />
             </Link>
             <div className="flex items-center gap-3">
               {mode === "clock" && <TimerBadge onOpen={() => setMode("timer")} />}
