@@ -154,3 +154,16 @@ export function appearanceStyle(theme: ClockTheme, font: ClockFont): Vars {
     "--flip-size": font.size,
   };
 }
+
+/**
+ * Card width in pixels for a clock box of the given size: side by side when the
+ * box is wide, stacked when it's tall. Used when the clock is turned 90°, where
+ * the screen's own orientation no longer says which way the box faces.
+ */
+export function cardWidthFor(box: { width: number; height: number }, showSeconds: boolean) {
+  const stacked = box.height > box.width;
+  const [w, h] = stacked
+    ? showSeconds ? [0.6, 0.26] : [0.76, 0.38]
+    : showSeconds ? [0.28, 0.62] : [0.4, 0.75];
+  return { stacked, width: Math.floor(Math.min(box.width * w, box.height * h)) };
+}

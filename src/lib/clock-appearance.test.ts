@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appearanceStyle, CLOCK_FONTS, CLOCK_THEMES, fontById, themeById } from "./clock-appearance";
+import { appearanceStyle, cardWidthFor, CLOCK_FONTS, CLOCK_THEMES, fontById, themeById } from "./clock-appearance";
 
 describe("clock appearance", () => {
   it("offers six themes and six fonts with unique ids", () => {
@@ -32,5 +32,21 @@ describe("clock appearance", () => {
     expect(style["--flip-font"]).toBe("var(--font-clock-mono)");
     expect(style["--flip-digit"]).toBe("#f0e5cc");
     expect(style["--flip-weight"]).toBe("700");
+  });
+});
+
+describe("cardWidthFor", () => {
+  it("goes side by side in a wide box", () => {
+    expect(cardWidthFor({ width: 1000, height: 600 }, false)).toEqual({ stacked: false, width: 400 });
+  });
+
+  it("stacks in a tall box and is limited by height", () => {
+    expect(cardWidthFor({ width: 400, height: 800 }, false)).toEqual({ stacked: true, width: 304 });
+    expect(cardWidthFor({ width: 400, height: 800 }, true)).toEqual({ stacked: true, width: 208 });
+  });
+
+  it("never lets three cards overflow a short wide box", () => {
+    const { width } = cardWidthFor({ width: 1600, height: 300 }, true);
+    expect(width).toBe(186);
   });
 });
