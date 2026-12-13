@@ -2,10 +2,14 @@
 
 import { useState } from "react";
 
+export type CardLabels = Partial<Record<"tl" | "tr" | "bl" | "br", string | null>>;
+
 type FlipCardProps = {
   value: string;
   /** Small label in the card's top-left corner, e.g. "PM". */
   corner?: string | null;
+  /** Small labels in any corner (top-left, top-right, bottom-left, bottom-right). */
+  labels?: CardLabels;
   className?: string;
 };
 
@@ -13,7 +17,7 @@ type FlipCardProps = {
  * One split-flap card. When `value` changes, the top flap falls to reveal
  * the new value, then the bottom flap lands on top of the old one.
  */
-export function FlipCard({ value, corner, className = "" }: FlipCardProps) {
+export function FlipCard({ value, corner, labels, className = "" }: FlipCardProps) {
   const [current, setCurrent] = useState(value);
   const [previous, setPrevious] = useState(value);
 
@@ -51,10 +55,12 @@ export function FlipCard({ value, corner, className = "" }: FlipCardProps) {
         </>
       )}
 
-      {corner && (
-        <span className="flip-corner" aria-hidden>
-          {corner}
-        </span>
+      {Object.entries({ tl: corner, ...labels }).map(([at, text]) =>
+        text ? (
+          <span key={at} className={`flip-corner flip-corner-${at}`} aria-hidden>
+            {text}
+          </span>
+        ) : null,
       )}
     </div>
   );

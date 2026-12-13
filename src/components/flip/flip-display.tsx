@@ -1,8 +1,9 @@
-import { FlipCard } from "./flip-card";
+import { FlipCard, type CardLabels } from "./flip-card";
 
 export type FlipGroup = {
   value: string;
   corner?: string | null;
+  labels?: CardLabels;
 };
 
 type FlipDisplayProps = {
@@ -21,7 +22,7 @@ export function FlipDisplay({ groups, cardWidth, className = "" }: FlipDisplayPr
     >
       {groups.map((group, i) => (
         <div key={i} style={{ width: cardWidth }}>
-          <FlipCard value={group.value} corner={group.corner} />
+          <FlipCard value={group.value} corner={group.corner} labels={group.labels} />
         </div>
       ))}
     </div>

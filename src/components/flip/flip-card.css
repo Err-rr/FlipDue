@@ -120,8 +120,6 @@
 
 .flip-corner {
   position: absolute;
-  top: 6cqw;
-  left: 7cqw;
   z-index: 4;
   font-family: var(--font-geist-mono), monospace;
   font-size: 5.5cqw;
@@ -129,6 +127,11 @@
   letter-spacing: 0.08em;
   color: var(--flip-label, var(--muted));
 }
+
+.flip-corner-tl { top: 6cqw; left: 7cqw; }
+.flip-corner-tr { top: 6cqw; right: 7cqw; }
+.flip-corner-bl { bottom: 6cqw; left: 7cqw; }
+.flip-corner-br { bottom: 6cqw; right: 7cqw; }
 
 /* Swap instantly, but still fire animationend so the card settles. */
 @media (prefers-reduced-motion: reduce) {
