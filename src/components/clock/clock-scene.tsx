@@ -1,3 +1,4 @@
+import { useId } from "react";
 import type { ClockTheme } from "@/lib/clock-appearance";
 
 // Fixed star field (x%, y%, radius, opacity): no randomness, so the server and
@@ -12,6 +13,8 @@ const STARS: [number, number, number, number][] = [
 
 /** A still night: stars, a crescent moon and low hills. */
 function Night() {
+  // Unique ids, so several skies (e.g. theme previews) can share a page.
+  const id = useId();
   return (
     <>
       <svg className="absolute inset-0 size-full" preserveAspectRatio="none" aria-hidden>
@@ -19,19 +22,19 @@ function Night() {
           <circle key={i} cx={`${x}%`} cy={`${y}%`} r={r} fill="#dfe6f5" opacity={o} />
         ))}
       </svg>
-      <svg className="absolute right-[8%] top-[9%] size-[clamp(48px,7vw,96px)]" viewBox="0 0 100 100" aria-hidden>
+      <svg className="absolute right-[8%] top-[9%] aspect-square w-[clamp(14px,7%,96px)]" viewBox="0 0 100 100" aria-hidden>
         <defs>
-          <radialGradient id="moon-glow">
+          <radialGradient id={`${id}glow`}>
             <stop offset="0.45" stopColor="#f2ecd8" stopOpacity="0.16" />
             <stop offset="1" stopColor="#f2ecd8" stopOpacity="0" />
           </radialGradient>
-          <mask id="moon-cut">
+          <mask id={`${id}cut`}>
             <rect width="100" height="100" fill="white" />
             <circle cx="62" cy="40" r="22" fill="black" />
           </mask>
         </defs>
-        <circle cx="50" cy="50" r="50" fill="url(#moon-glow)" />
-        <circle cx="50" cy="50" r="24" fill="#efe8d2" mask="url(#moon-cut)" />
+        <circle cx="50" cy="50" r="50" fill={`url(#${id}glow)`} />
+        <circle cx="50" cy="50" r="24" fill="#efe8d2" mask={`url(#${id}cut)`} />
       </svg>
       <svg
         className="absolute inset-x-0 bottom-0 h-[22%] w-full"
@@ -50,7 +53,7 @@ function Night() {
 function Dusk() {
   return (
     <>
-      <div className="absolute inset-x-0 bottom-[14%] mx-auto size-[min(70vw,560px)] rounded-full bg-[radial-gradient(closest-side,rgb(255_214_170/0.35),transparent)]" />
+      <div className="absolute inset-x-0 bottom-[14%] mx-auto aspect-square w-[min(48%,560px)] rounded-full bg-[radial-gradient(closest-side,rgb(255_214_170/0.35),transparent)]" />
       <svg
         className="absolute inset-x-0 bottom-0 h-[34%] w-full"
         viewBox="0 0 1200 300"
