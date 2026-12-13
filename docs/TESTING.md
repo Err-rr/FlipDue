@@ -34,7 +34,7 @@ Google's review; Google will show the exact requirements when you click it.
 
 ## 4. Telegram reminders (5 min)
 
-- [ ] Avatar → **Connect Telegram** → **Open Telegram** → **Start**. Does the bot say "Connected", and the menu show "On"?
+- [ ] Avatar → **Connect Telegram** → **Telegram app** (phone) or **Telegram Web** (laptop) → **Start**. Does the bot say "Connected", and the menu show "On"?
 - [ ] Add a to-do **Before** a time 12 minutes from now with **10m** selected. Does a message arrive about 2 minutes later?
 - [ ] Press **Snooze 10m** in the message. Does it come back 10 minutes later?
 - [ ] Press **Done**. Is it ticked on the site?

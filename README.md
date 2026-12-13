@@ -16,7 +16,7 @@ FlipDue is a website you can install like an app (PWA). See
 ## Using it
 
 1. Open <https://flipdue.vercel.app/clock> and sign in with Google from the to-do list.
-2. Tap your avatar → **Connect Telegram** → **Open Telegram** → **Start**.
+2. Tap your avatar → **Connect Telegram** → **Telegram app** (phone) or **Telegram Web** (laptop) → **Start**. If Start does nothing, copy the `/start …` message shown and send it to the bot.
 3. Add a to-do, pick **Before** or **Between**, choose when to be reminded, and optionally a repeat.
 
 ## Run it locally
