@@ -26,6 +26,9 @@ import { useWakeLock } from "@/hooks/use-wake-lock";
 import { appearanceStyle, cardWidthFor } from "@/lib/clock-appearance";
 import type { HourFormat } from "@/lib/time";
 
+/** Height kept free under the cards for the next-due line and its gap. */
+const NEXT_DUE_SPACE = 64;
+
 export function ClockScreen() {
   const [mode, setMode] = useStoredState<"clock" | "timer">("clock.mode", "clock");
   const [format, setFormat] = useStoredState<HourFormat>("clock.format", "24h");
@@ -37,10 +40,12 @@ export function ClockScreen() {
   const [lookOpen, setLookOpen] = useState(false);
   const mainRef = useRef<HTMLElement>(null);
   const mainSize = useElementSize(mainRef);
-  // Turned 90°: the clock lies in a box as wide as the stage is tall.
+  // Cards are sized from the space actually left between the header and the
+  // toolbar, so the clock always fits one screen. Turned 90°, the clock lies
+  // in a box as wide as the stage is tall.
   const turned = mode === "clock" && look.rotated && mainSize !== null;
-  const turnedBox = mainSize && { width: mainSize.height, height: mainSize.width };
-  const turnedCards = turnedBox && cardWidthFor(turnedBox, showSeconds);
+  const clockBox = mainSize && (turned ? { width: mainSize.height, height: mainSize.width } : mainSize);
+  const cards = clockBox && cardWidthFor(clockBox, showSeconds ? 3 : 2, NEXT_DUE_SPACE);
   // Keep the controls up while a menu is open (e.g. mid Telegram link).
   const idle = useIdle(3000) && !menuOpen && !lookOpen;
   const fullscreen = useFullscreen();
@@ -68,10 +73,10 @@ export function ClockScreen() {
 
   return (
     <TodosProvider>
-      <div className="flex min-h-dvh flex-1">
+      <div className="flex h-dvh flex-1 overflow-hidden">
         {/* The clock's stage: only this area takes the chosen theme and font. */}
         <div
-          className={`relative isolate flex min-w-0 flex-1 flex-col ${
+          className={`relative isolate flex min-h-0 min-w-0 flex-1 flex-col ${
             look.theme.tone === "light" ? "clock-stage-light" : ""
           } ${idle && !todosOpen ? "cursor-none" : ""}`}
           style={stageStyle}
@@ -94,16 +99,16 @@ export function ClockScreen() {
           {/* A size container, so the cards shrink when the to-do panel takes room. */}
           <main
             ref={mainRef}
-            className="@container relative flex flex-1 flex-col items-center justify-center gap-8 px-4"
+            className="@container relative flex min-h-0 flex-1 flex-col items-center justify-center gap-6 overflow-hidden px-4"
           >
             {mode === "timer" ? (
               <TimerPanel />
-            ) : turned && turnedBox && turnedCards ? (
+            ) : turned && clockBox && cards ? (
               <div
-                className="absolute left-1/2 top-1/2 flex flex-col items-center justify-center gap-8 transition-transform duration-500"
+                className="absolute left-1/2 top-1/2 flex flex-col items-center justify-center gap-6 transition-transform duration-500"
                 style={{
-                  width: turnedBox.width,
-                  height: turnedBox.height,
+                  width: clockBox.width,
+                  height: clockBox.height,
                   transform: "translate(-50%, -50%) rotate(90deg)",
                 }}
               >
@@ -111,24 +116,29 @@ export function ClockScreen() {
                   format={format}
                   showSeconds={showSeconds}
                   info={look.info}
-                  cardWidth={`${turnedCards.width}px`}
-                  className={turnedCards.stacked ? "flex-col" : ""}
+                  cardWidth={`${cards.width}px`}
+                  className={cards.stacked ? "flex-col" : ""}
                 />
                 <NextDue format={format} />
               </div>
             ) : (
               <>
-                {/* Side by side on wide screens, stacked on portrait phones. */}
+                {/* Side by side or stacked, whichever gives bigger cards. */}
                 <FlipClock
                   format={format}
                   showSeconds={showSeconds}
                   info={look.info}
-                  cardWidth="var(--flip-w)"
-                  className={`portrait:flex-col ${
-                    showSeconds
-                      ? "[--flip-w:min(28cqw,54vh)] portrait:[--flip-w:min(60cqw,22vh)]"
-                      : "[--flip-w:min(40cqw,62vh)] portrait:[--flip-w:min(76cqw,31vh)]"
-                  }`}
+                  {...(cards
+                    ? { cardWidth: `${cards.width}px`, className: cards.stacked ? "flex-col" : "" }
+                    : {
+                        // First paint, before the stage is measured.
+                        cardWidth: "var(--flip-w)",
+                        className: `portrait:flex-col ${
+                          showSeconds
+                            ? "[--flip-w:min(28cqw,40dvh)] portrait:[--flip-w:min(60cqw,16dvh)]"
+                            : "[--flip-w:min(40cqw,50dvh)] portrait:[--flip-w:min(76cqw,24dvh)]"
+                        }`,
+                      })}
                 />
                 <NextDue format={format} />
               </>

@@ -36,17 +36,35 @@ describe("clock appearance", () => {
 });
 
 describe("cardWidthFor", () => {
-  it("goes side by side in a wide box", () => {
-    expect(cardWidthFor({ width: 1000, height: 600 }, false)).toEqual({ stacked: false, width: 400 });
+  /** Total size of the cards for a result, to check they really fit. */
+  const footprint = (count: number, r: { stacked: boolean; width: number }) => {
+    const gap = r.width * 0.07;
+    return r.stacked
+      ? { width: r.width, height: count * r.width * 1.06 + (count - 1) * gap }
+      : { width: count * r.width + (count - 1) * gap, height: r.width * 1.06 };
+  };
+
+  it("goes side by side in a wide box and stacks in a tall one", () => {
+    expect(cardWidthFor({ width: 1400, height: 700 }, 2).stacked).toBe(false);
+    expect(cardWidthFor({ width: 360, height: 560 }, 2).stacked).toBe(true);
   });
 
-  it("stacks in a tall box and is limited by height", () => {
-    expect(cardWidthFor({ width: 400, height: 800 }, false)).toEqual({ stacked: true, width: 304 });
-    expect(cardWidthFor({ width: 400, height: 800 }, true)).toEqual({ stacked: true, width: 208 });
+  it("always fits inside the box, for every phone, tablet and laptop size", () => {
+    const boxes = [
+      [288, 400], [328, 480], [358, 500], [380, 640], [812, 230], [736, 820], [1408, 700], [1248, 420],
+    ];
+    for (const [width, height] of boxes) {
+      for (const count of [2, 3]) {
+        for (const reserve of [0, 72]) {
+          const f = footprint(count, cardWidthFor({ width, height }, count, reserve));
+          expect(f.width).toBeLessThanOrEqual(width);
+          expect(f.height).toBeLessThanOrEqual(height - reserve);
+        }
+      }
+    }
   });
 
-  it("never lets three cards overflow a short wide box", () => {
-    const { width } = cardWidthFor({ width: 1600, height: 300 }, true);
-    expect(width).toBe(186);
+  it("never returns a negative width for a tiny box", () => {
+    expect(cardWidthFor({ width: 10, height: 20 }, 3, 72).width).toBe(0);
   });
 });

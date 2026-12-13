@@ -156,14 +156,17 @@ export function appearanceStyle(theme: ClockTheme, font: ClockFont): Vars {
 }
 
 /**
- * Card width in pixels for a clock box of the given size: side by side when the
- * box is wide, stacked when it's tall. Used when the clock is turned 90°, where
- * the screen's own orientation no longer says which way the box faces.
+ * The largest card width (px) that fits `count` flip cards inside a box,
+ * side by side or stacked, whichever gives bigger cards. `reserve` is height
+ * kept free for something else in the box (e.g. the next-due line).
+ * Cards are 1.06 times as tall as they are wide, with a gap of 7% of a card.
  */
-export function cardWidthFor(box: { width: number; height: number }, showSeconds: boolean) {
-  const stacked = box.height > box.width;
-  const [w, h] = stacked
-    ? showSeconds ? [0.6, 0.26] : [0.76, 0.38]
-    : showSeconds ? [0.28, 0.62] : [0.4, 0.75];
-  return { stacked, width: Math.floor(Math.min(box.width * w, box.height * h)) };
+export function cardWidthFor(box: { width: number; height: number }, count: number, reserve = 0) {
+  const gap = 0.07;
+  const height = Math.max(0, box.height - reserve);
+  const side = Math.min((box.width * 0.94) / (count + gap * (count - 1)), height / 1.06);
+  const stack = Math.min(box.width * 0.8, height / (count * 1.06 + gap * (count - 1)));
+  const stacked = stack > side;
+  // A little breathing room so the cards never touch the edges.
+  return { stacked, width: Math.max(0, Math.floor((stacked ? stack : side) * 0.94)) };
 }
