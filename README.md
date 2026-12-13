@@ -55,6 +55,9 @@ and get a Telegram message a few minutes before something is due.
 - **Pomodoro**: 25 minutes of work, 5 of rest, and a long break every fourth round.
 - Timers only start when you press Start, and end with a soft chime and a
   browser notification.
+- **Telegram ping:** if you've connected Telegram, a countdown or Pomodoro also
+  messages you when it ends, even if the tab is closed or your phone is locked.
+  Pausing, resetting or skipping cancels it.
 
 ### ✅ To-dos tied to the clock
 - Each to-do can have **no time**, a **deadline** ("before 14:00") or a
@@ -162,12 +165,13 @@ Everything runs on free plans.
  Browser (phone / laptop)
    │  clock, timers, themes: all in the page
    │  to-dos: read and written straight to Supabase, each person sees only their own rows
+   │  running timers: their end time is saved, for the Telegram ping
    ▼
  Supabase ──────────────────────────────┐
    │  Postgres + Google sign-in          │ every minute (pg_cron + pg_net)
    │  repeats roll over in a trigger     ▼
    │                          /api/cron/reminders  (Vercel)
-   │                                     │ sends due reminders
+   │                                     │ sends due reminders and timer pings
    │                                     ▼
    └──────── /api/telegram/webhook ◀── Telegram ──▶ your chat
               (linking, Done, Snooze)
@@ -182,7 +186,8 @@ Everything runs on free plans.
   or with the Telegram Done button behaves the same.
 - **Reminders**: Supabase calls `/api/cron/reminders` every minute. It finds
   to-dos coming up, claims each reminder once (so nothing is sent twice) and
-  messages the owner on Telegram.
+  messages the owner on Telegram. In the same run it sends "Timer done" for any
+  countdown or Pomodoro whose saved end time has passed.
 - **The bot**: Telegram posts every message and button press to
   `/api/telegram/webhook`, which links accounts and handles Done and Snooze.
 
@@ -283,7 +288,7 @@ Open <http://localhost:3000>. The clock, timers and themes work with an empty
 - [x] Repeating to-dos
 - [x] Installable on Android, iPhone and laptops
 - [x] Themes, fonts, info on cards, turn 90°
-- [ ] Countdown timers also ping Telegram when they end
+- [x] Countdown and Pomodoro timers ping Telegram when they end
 - [ ] WhatsApp reminders
 - [ ] Custom domain
 

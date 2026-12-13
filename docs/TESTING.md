@@ -38,6 +38,7 @@ Google's review; Google will show the exact requirements when you click it.
 - [ ] Add a to-do **Before** a time 12 minutes from now with **10m** selected. Does a message arrive about 2 minutes later?
 - [ ] Press **Snooze 10m** in the message. Does it come back 10 minutes later?
 - [ ] Press **Done**. Is it ticked on the site?
+- [ ] Start a 1-minute countdown, then close the tab. Does "Timer done" arrive on Telegram within about a minute after it ends?
 
 ## 5. Repeats (2 min)
 

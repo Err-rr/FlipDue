@@ -25,7 +25,7 @@
 - [x] Done and Snooze 10m buttons in the message
 - [x] Per to-do reminder times (5, 10, 15, 30 min, 1 h before)
 - [x] Each person's time zone kept in sync for message times
-- [ ] Moved to later: countdown timers also ping Telegram when they end
+- [x] Countdown and Pomodoro timers ping Telegram when they end (added after Phase 5)
 
 ## Phase 4: Repeating to-dos ✅
 - [x] Daily, weekly (chosen days), monthly, yearly, in each person's time zone
@@ -49,6 +49,5 @@
 - [x] Checked at phone, tablet and laptop sizes
 
 ## Later
-- Countdown timers also ping Telegram when they end
 - WhatsApp reminders
 - Custom domain, store apps
