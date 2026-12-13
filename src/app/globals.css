@@ -52,3 +52,23 @@ body {
 ::selection {
   background: rgb(201 184 150 / 0.25);
 }
+
+/*
+ * Light clock themes: the clock area (only) switches to dark-on-light. Every
+ * control in it uses these tokens, so they all follow.
+ */
+.clock-stage-light {
+  --surface: #fbfaf7;
+  --card: #f4f2ee;
+  --card-lower: #eeece7;
+  --line: rgb(0 0 0 / 0.08);
+  --line-strong: rgb(0 0 0 / 0.16);
+  --fg: #1f1f1c;
+  --muted: #64635d;
+  --faint: #9a988f;
+  --accent: #8a6d3b;
+  --late: #a5523f;
+  --tint: #000000;
+  color-scheme: light;
+  color: var(--fg);
+}
