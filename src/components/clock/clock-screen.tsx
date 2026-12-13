@@ -11,6 +11,7 @@ import { CompactClock, compactSize } from "@/components/clock/compact-clock";
 import { FlipClock } from "@/components/flip/flip-clock";
 import { TimerBadge } from "@/components/timer/timer-badge";
 import { TimerPanel } from "@/components/timer/timer-panel";
+import { TimerPingSync } from "@/components/timer/timer-ping-sync";
 import { TimerWatcher } from "@/components/timer/timer-watcher";
 import { NextDue } from "@/components/todo/next-due";
 import { TodoPanel } from "@/components/todo/todo-panel";
@@ -237,6 +238,7 @@ export function ClockScreen() {
         )}
 
         <TimerWatcher />
+        <TimerPingSync />
         {pip.pipWindow && (
           <CompactClock
             target={pip.pipWindow}
