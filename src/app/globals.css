@@ -1,5 +1,9 @@
 @import "tailwindcss";
 
+/* Short, wide screens (a phone on its side, a small laptop window): too little
+   height to stack the timer's cards over its buttons, so they sit side by side. */
+@custom-variant short-wide (@media (max-height: 640px) and (min-aspect-ratio: 4/3));
+
 /*
  * FlipDue palette: near-black surfaces, warm off-white type,
  * and one muted sand accent used sparingly for "due" states.
