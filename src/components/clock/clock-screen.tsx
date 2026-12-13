@@ -72,6 +72,7 @@ export function ClockScreen() {
                 <FlipClock
                   format={format}
                   showSeconds={showSeconds}
+                  info={look.info}
                   cardWidth="var(--flip-w)"
                   className={`portrait:flex-col ${
                     showSeconds
