@@ -17,8 +17,6 @@ export type ClockTheme = {
   vars: Vars;
   /** A quiet illustration behind the clock. */
   scene?: "night" | "dusk";
-  /** Frosted cards, for scenes. */
-  glass?: boolean;
 };
 
 export const CLOCK_THEMES: ClockTheme[] = [
@@ -83,8 +81,8 @@ export const CLOCK_THEMES: ClockTheme[] = [
     tone: "dark",
     stage: "linear-gradient(180deg, #060a14 0%, #0c1529 55%, #17233c 100%)",
     scene: "night",
-    glass: true,
     vars: {
+      "--flip-backdrop": "blur(10px)",
       "--flip-top-from": "rgb(255 255 255 / 0.085)",
       "--flip-top-to": "rgb(255 255 255 / 0.07)",
       "--flip-bottom-from": "rgb(255 255 255 / 0.06)",
@@ -103,8 +101,8 @@ export const CLOCK_THEMES: ClockTheme[] = [
     tone: "dark",
     stage: "linear-gradient(180deg, #221a31 0%, #4a3552 38%, #8f5f66 68%, #c98e78 100%)",
     scene: "dusk",
-    glass: true,
     vars: {
+      "--flip-backdrop": "blur(10px)",
       "--flip-top-from": "rgb(34 24 44 / 0.62)",
       "--flip-top-to": "rgb(34 24 44 / 0.56)",
       "--flip-bottom-from": "rgb(28 20 36 / 0.6)",

@@ -5,7 +5,7 @@
  * Clock themes and fonts restyle it through these variables (the defaults are
  * the original graphite look): --flip-top-from/to, --flip-bottom-from/to,
  * --flip-digit, --flip-digit-lower, --flip-hinge, --flip-label, --flip-shadow,
- * --flip-font, --flip-weight, --flip-tracking, --flip-size.
+ * --flip-font, --flip-weight, --flip-tracking, --flip-size, --flip-backdrop.
  */
 .flip-card {
   container-type: inline-size;
@@ -23,6 +23,9 @@
     0 0 0 1px rgb(255 255 255 / 0.03)
   );
   user-select: none;
+  /* Frosted glass for themes with see-through cards. */
+  backdrop-filter: var(--flip-backdrop, none);
+  -webkit-backdrop-filter: var(--flip-backdrop, none);
 }
 
 .flip-half {
