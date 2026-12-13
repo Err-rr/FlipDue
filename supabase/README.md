@@ -26,3 +26,15 @@ sed '/^create extension/d' supabase/migrations/20261212200000_reminder_cron.sql 
 ```bash
 psql -v ON_ERROR_STOP=1 -d fd_test -f supabase/tests/cron-stub.sql -f supabase/tests/cron-check.sql
 ```
+
+The nightly clean-up job uses the same stand-ins. Make a fresh database, run
+the migrations and `rls-check.sql` as above but with `cron-stub.sql` right
+after `mock-supabase.sql`, then the clean-up check:
+
+```bash
+cp supabase/migrations/20261213170000_nightly_cleanup.sql /tmp/flipdue-cleanup.sql
+```
+
+```bash
+psql -v ON_ERROR_STOP=1 -d fd_test -f supabase/tests/cleanup-check.sql
+```
