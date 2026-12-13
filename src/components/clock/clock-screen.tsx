@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { ListTodo, Maximize, Minimize, Palette, PictureInPicture2, RotateCw } from "lucide-react";
+import { Clock3, ListTodo, Maximize, Minimize, Palette, PictureInPicture2, RotateCw, Timer } from "lucide-react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { Logo } from "@/components/brand/logo";
@@ -113,7 +113,7 @@ export function ClockScreen() {
             )}
           </main>
 
-          <footer className={`relative z-20 flex justify-center px-4 pb-8 ${chrome}`}>
+          <footer className={`relative z-20 flex justify-center px-2 pb-8 sm:px-4 ${chrome}`}>
             {lookOpen && (
               <AppearancePanel
                 theme={look.theme}
@@ -126,11 +126,22 @@ export function ClockScreen() {
               />
             )}
             <Toolbar aria-label="Clock controls" className="max-w-full overflow-x-auto">
-              <ToolbarButton label="Clock" active={mode === "clock"} onClick={() => setMode("clock")}>
-                Clock
+              {/* Words on wider screens, icons on phones so the whole bar fits. */}
+              <ToolbarButton
+                label="Clock"
+                active={mode === "clock"}
+                onClick={() => setMode("clock")}
+                icon={<Clock3 size={15} strokeWidth={1.75} className="sm:hidden" />}
+              >
+                <span className="hidden sm:inline">Clock</span>
               </ToolbarButton>
-              <ToolbarButton label="Timer" active={mode === "timer"} onClick={() => setMode("timer")}>
-                Timer
+              <ToolbarButton
+                label="Timer"
+                active={mode === "timer"}
+                onClick={() => setMode("timer")}
+                icon={<Timer size={15} strokeWidth={1.75} className="sm:hidden" />}
+              >
+                <span className="hidden sm:inline">Timer</span>
               </ToolbarButton>
               <ToolbarButton
                 label="To-dos"
@@ -144,7 +155,7 @@ export function ClockScreen() {
                   <ToolbarButton
                     label={format === "24h" ? "24-hour clock (switch to 12-hour)" : "12-hour clock (switch to 24-hour)"}
                     onClick={() => setFormat(format === "24h" ? "12h" : "24h")}
-                    className="w-12"
+                    className="w-10 sm:w-12"
                   >
                     {format}
                   </ToolbarButton>
