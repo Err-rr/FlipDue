@@ -1,20 +1,27 @@
 /*
  * Split-flap card. Size it by setting its width; height follows from the
  * aspect ratio and every inner size scales with the card (container units).
+ *
+ * Clock themes and fonts restyle it through these variables (the defaults are
+ * the original graphite look): --flip-top-from/to, --flip-bottom-from/to,
+ * --flip-digit, --flip-digit-lower, --flip-hinge, --flip-label, --flip-shadow,
+ * --flip-font, --flip-weight, --flip-tracking, --flip-size.
  */
 .flip-card {
   container-type: inline-size;
   position: relative;
   aspect-ratio: 1 / 1.06;
   border-radius: 7cqw;
-  font-family: var(--font-inter-tight), var(--font-geist-sans), sans-serif;
-  font-weight: 700;
+  font-family: var(--flip-font, var(--font-inter-tight)), var(--font-geist-sans), sans-serif;
+  font-weight: var(--flip-weight, 700);
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.02em;
-  color: #d9d9d5;
-  box-shadow:
+  letter-spacing: var(--flip-tracking, -0.02em);
+  color: var(--flip-digit, #d9d9d5);
+  box-shadow: var(
+    --flip-shadow,
     0 2cqw 6cqw -1cqw rgb(0 0 0 / 0.6),
-    0 0 0 1px rgb(255 255 255 / 0.03);
+    0 0 0 1px rgb(255 255 255 / 0.03)
+  );
   user-select: none;
 }
 
@@ -35,14 +42,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 66cqw;
+  font-size: var(--flip-size, 66cqw);
   line-height: 1;
 }
 
 .flip-top {
   top: 0;
   border-radius: 7cqw 7cqw 0 0;
-  background: linear-gradient(to bottom, #1d1d1d, var(--card));
+  background: linear-gradient(to bottom, var(--flip-top-from, #1d1d1d), var(--flip-top-to, var(--card)));
 }
 
 .flip-top > span {
@@ -52,12 +59,12 @@
 .flip-bottom {
   bottom: 0;
   border-radius: 0 0 7cqw 7cqw;
-  background: linear-gradient(to bottom, var(--card-lower), #131313);
+  background: linear-gradient(to bottom, var(--flip-bottom-from, var(--card-lower)), var(--flip-bottom-to, #131313));
 }
 
 .flip-bottom > span {
   bottom: 0;
-  color: #cbcbc7;
+  color: var(--flip-digit-lower, #cbcbc7);
 }
 
 /* The hinge: a thin gap where the two halves meet. */
@@ -69,7 +76,7 @@
   top: 50%;
   height: max(1px, 0.7cqw);
   transform: translateY(-50%);
-  background: var(--bg);
+  background: var(--flip-hinge, var(--bg));
   z-index: 3;
 }
 
@@ -117,7 +124,7 @@
   font-size: 5.5cqw;
   font-weight: 500;
   letter-spacing: 0.08em;
-  color: var(--muted);
+  color: var(--flip-label, var(--muted));
 }
 
 /* Swap instantly, but still fire animationend so the card settles. */
