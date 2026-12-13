@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clockParts, durationParts } from "./time";
+import { clockParts, dateLabels, durationParts } from "./time";
 
 const at = (h: number, m: number, s = 0) => new Date(2026, 0, 1, h, m, s);
 
@@ -53,5 +53,16 @@ describe("durationParts", () => {
   it("flags negative durations", () => {
     expect(durationParts(-5_000).negative).toBe(true);
     expect(durationParts(-5_000).seconds).toBe("05");
+  });
+});
+
+describe("dateLabels", () => {
+  it("gives a short weekday and month-day in capitals", () => {
+    // Sunday 13 December 2026, local time.
+    expect(dateLabels(new Date(2026, 11, 13, 9, 5))).toEqual({ weekday: "SUN", date: "DEC 13" });
+  });
+
+  it("does not pad single-digit days", () => {
+    expect(dateLabels(new Date(2026, 0, 5)).date).toBe("JAN 5");
   });
 });

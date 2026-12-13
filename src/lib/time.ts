@@ -52,3 +52,10 @@ export function durationParts(ms: number, round: "up" | "down" = "down"): Durati
     negative,
   };
 }
+
+/** Short date labels for the corners of the flip cards, e.g. "SUN" and "DEC 13". */
+export function dateLabels(date: Date): { weekday: string; date: string } {
+  const weekday = date.toLocaleDateString("en", { weekday: "short" }).toUpperCase();
+  const month = date.toLocaleDateString("en", { month: "short" }).toUpperCase();
+  return { weekday, date: `${month} ${date.getDate()}` };
+}
