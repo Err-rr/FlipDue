@@ -35,7 +35,7 @@ export function dueOffsets(todo: ReminderTodo, now: number): number[] {
 
 // ── Message text ─────────────────────────────────────────────────────────────
 
-const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+export const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** The profile default, used when a saved time zone isn't a real one. */
 export const FALLBACK_TIME_ZONE = "Asia/Kolkata";
