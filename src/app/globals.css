@@ -4,7 +4,8 @@
  * FlipDue palette: near-black surfaces, warm off-white type,
  * and one muted sand accent used sparingly for "due" states.
  */
-:root {
+:root,
+.clock-stage-dark {
   --bg: #0a0a0a;
   --surface: #121212;
   --card: #1a1a1a;
