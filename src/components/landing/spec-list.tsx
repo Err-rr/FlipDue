@@ -8,6 +8,7 @@ const GROUPS: { title: string; specs: Spec[] }[] = [
       { label: "Full screen", detail: "Controls fade away when you stop moving" },
       { label: "Compact overlay", detail: "Always on top, in Chrome and Edge" },
       { label: "Stays awake", detail: "Your phone won't dim while it's on the desk" },
+      { label: "Your look", detail: "Six themes and six fonts, date on the cards, turn it 90°" },
     ],
   },
   {
