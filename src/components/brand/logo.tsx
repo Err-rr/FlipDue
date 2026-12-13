@@ -26,11 +26,20 @@ export function LogoMark({ className = "size-6" }: { className?: string }) {
 }
 
 /** Mark + wordmark, for navbars. */
-export function Logo({ className = "", markClassName = "size-6" }: { className?: string; markClassName?: string }) {
+export function Logo({
+  className = "",
+  markClassName = "size-6",
+  textClassName = "",
+}: {
+  className?: string;
+  markClassName?: string;
+  /** e.g. hide the word on the smallest screens and keep just the mark. */
+  textClassName?: string;
+}) {
   return (
     <span className={`inline-flex items-center gap-2 font-display font-semibold tracking-tight ${className}`}>
       <LogoMark className={markClassName} />
-      FlipDue
+      <span className={textClassName}>FlipDue</span>
     </span>
   );
 }
