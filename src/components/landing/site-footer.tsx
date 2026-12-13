@@ -10,6 +10,9 @@ export function SiteFooter() {
           <Link href="/install" className="transition-colors hover:text-muted">
             Install on your phone
           </Link>
+          <Link href="/privacy" className="transition-colors hover:text-muted">
+            Privacy
+          </Link>
           <span>A flip clock for what&rsquo;s due. Free, and built for a few friends.</span>
         </span>
       </div>
