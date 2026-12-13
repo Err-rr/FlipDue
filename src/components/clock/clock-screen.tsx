@@ -1,10 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { ListTodo, Maximize, Minimize, PictureInPicture2 } from "lucide-react";
+import { ListTodo, Maximize, Minimize, Palette, PictureInPicture2 } from "lucide-react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { Logo } from "@/components/brand/logo";
+import { AppearancePanel } from "@/components/clock/appearance-panel";
 import { ClockScene } from "@/components/clock/clock-scene";
 import { CompactClock, compactSize } from "@/components/clock/compact-clock";
 import { FlipClock } from "@/components/flip/flip-clock";
@@ -32,8 +33,9 @@ export function ClockScreen() {
   const [menuOpen, setMenuOpen] = useState(false);
   const look = useClockAppearance();
   const stageStyle = { background: look.theme.stage, ...appearanceStyle(look.theme, look.font) };
-  // Keep the controls up while the account menu is open (e.g. mid Telegram link).
-  const idle = useIdle(3000) && !menuOpen;
+  const [lookOpen, setLookOpen] = useState(false);
+  // Keep the controls up while a menu is open (e.g. mid Telegram link).
+  const idle = useIdle(3000) && !menuOpen && !lookOpen;
   const fullscreen = useFullscreen();
   const pip = usePictureInPicture();
   useWakeLock(true);
@@ -82,7 +84,18 @@ export function ClockScreen() {
             )}
           </main>
 
-          <footer className={`flex justify-center px-4 pb-8 ${chrome}`}>
+          <footer className={`relative z-20 flex justify-center px-4 pb-8 ${chrome}`}>
+            {lookOpen && (
+              <AppearancePanel
+                theme={look.theme}
+                font={look.font}
+                info={look.info}
+                onTheme={look.setThemeId}
+                onFont={look.setFontId}
+                onInfo={look.setInfo}
+                onClose={() => setLookOpen(false)}
+              />
+            )}
             <Toolbar aria-label="Clock controls" className="max-w-full overflow-x-auto">
               <ToolbarButton label="Clock" active={mode === "clock"} onClick={() => setMode("clock")}>
                 Clock
@@ -114,6 +127,13 @@ export function ClockScreen() {
                   </ToolbarButton>
                 </>
               )}
+              <ToolbarDivider />
+              <ToolbarButton
+                label="Clock appearance"
+                active={lookOpen}
+                onClick={() => setLookOpen((o) => !o)}
+                icon={<Palette size={15} strokeWidth={1.75} />}
+              />
               {pip.supported && (
                 <>
                   <ToolbarDivider />
