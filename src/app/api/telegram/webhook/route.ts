@@ -1,4 +1,5 @@
 import { serverEnv } from "@/server/env";
+import { readJsonLimited } from "@/server/read-json";
 import { secretMatches } from "@/server/secrets";
 import { adminClient, botStore } from "@/server/stores";
 import { telegramClient } from "@/server/telegram";
@@ -14,8 +15,10 @@ export async function POST(request: Request) {
     return Response.json({ error: "not configured" }, { status: 503 });
   }
 
+  const update = await readJsonLimited<Update>(request);
+  if (!update) return Response.json({ error: "bad request" }, { status: 400 });
+
   try {
-    const update = (await request.json()) as Update;
     await handleUpdate(
       update,
       botStore(adminClient(env.supabaseUrl, env.supabaseSecretKey)),
