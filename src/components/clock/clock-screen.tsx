@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Clock3, ListTodo, Maximize, Minimize, Palette, PictureInPicture2, RotateCw, Timer } from "lucide-react";
+import { ListTodo, Maximize, Minimize, Palette, PictureInPicture2, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { Logo } from "@/components/brand/logo";
@@ -46,6 +46,24 @@ export function ClockScreen() {
   const fullscreen = useFullscreen();
   const pip = usePictureInPicture();
   useWakeLock(true);
+  // View settings. On phones they sit at the top, next to the avatar, so the
+  // bottom bar keeps only what you reach for often.
+  const turnButton = mode === "clock" && (
+    <ToolbarButton
+      label={look.rotated ? "Turn the clock back" : "Turn the clock 90°"}
+      active={look.rotated}
+      onClick={() => look.setRotated((r) => !r)}
+      icon={<RotateCw size={15} strokeWidth={1.75} />}
+    />
+  );
+  const lookButton = (
+    <ToolbarButton
+      label="Clock appearance"
+      active={lookOpen}
+      onClick={() => setLookOpen((o) => !o)}
+      icon={<Palette size={15} strokeWidth={1.75} />}
+    />
+  );
   const chrome = `transition-opacity duration-500 ${idle ? "pointer-events-none opacity-0" : "opacity-100"}`;
 
   return (
@@ -59,12 +77,16 @@ export function ClockScreen() {
           style={stageStyle}
         >
           <ClockScene theme={look.theme} />
-          <header className={`relative z-20 flex items-center justify-between gap-4 px-6 py-5 ${chrome}`}>
+          <header className={`relative z-20 flex items-center justify-between gap-3 px-4 py-4 sm:gap-4 sm:px-6 sm:py-5 ${chrome}`}>
             <Link href="/" aria-label="FlipDue home" className="text-sm text-muted transition-colors hover:text-fg">
-              <Logo markClassName="size-6" />
+              <Logo markClassName="size-6" textClassName="max-[359px]:sr-only" />
             </Link>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               {mode === "clock" && <TimerBadge onOpen={() => setMode("timer")} />}
+              <Toolbar aria-label="View" className="sm:hidden">
+                {turnButton}
+                {lookButton}
+              </Toolbar>
               <AccountMenu onOpenChange={setMenuOpen} />
             </div>
           </header>
@@ -126,22 +148,11 @@ export function ClockScreen() {
               />
             )}
             <Toolbar aria-label="Clock controls" className="max-w-full overflow-x-auto">
-              {/* Words on wider screens, icons on phones so the whole bar fits. */}
-              <ToolbarButton
-                label="Clock"
-                active={mode === "clock"}
-                onClick={() => setMode("clock")}
-                icon={<Clock3 size={15} strokeWidth={1.75} className="sm:hidden" />}
-              >
-                <span className="hidden sm:inline">Clock</span>
+              <ToolbarButton label="Clock" active={mode === "clock"} onClick={() => setMode("clock")}>
+                Clock
               </ToolbarButton>
-              <ToolbarButton
-                label="Timer"
-                active={mode === "timer"}
-                onClick={() => setMode("timer")}
-                icon={<Timer size={15} strokeWidth={1.75} className="sm:hidden" />}
-              >
-                <span className="hidden sm:inline">Timer</span>
+              <ToolbarButton label="Timer" active={mode === "timer"} onClick={() => setMode("timer")}>
+                Timer
               </ToolbarButton>
               <ToolbarButton
                 label="To-dos"
@@ -166,21 +177,14 @@ export function ClockScreen() {
                   >
                     Sec
                   </ToolbarButton>
-                  <ToolbarButton
-                    label={look.rotated ? "Turn the clock back" : "Turn the clock 90°"}
-                    active={look.rotated}
-                    onClick={() => look.setRotated((r) => !r)}
-                    icon={<RotateCw size={15} strokeWidth={1.75} />}
-                  />
+                  {/* In the bar on wider screens; at the top on phones. */}
+                  <span className="hidden sm:contents">{turnButton}</span>
                 </>
               )}
-              <ToolbarDivider />
-              <ToolbarButton
-                label="Clock appearance"
-                active={lookOpen}
-                onClick={() => setLookOpen((o) => !o)}
-                icon={<Palette size={15} strokeWidth={1.75} />}
-              />
+              <span className="hidden sm:contents">
+                <ToolbarDivider />
+                {lookButton}
+              </span>
               {pip.supported && (
                 <>
                   <ToolbarDivider />
