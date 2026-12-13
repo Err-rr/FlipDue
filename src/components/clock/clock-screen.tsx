@@ -5,6 +5,7 @@ import { ListTodo, Maximize, Minimize, PictureInPicture2 } from "lucide-react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { Logo } from "@/components/brand/logo";
+import { ClockScene } from "@/components/clock/clock-scene";
 import { CompactClock, compactSize } from "@/components/clock/compact-clock";
 import { FlipClock } from "@/components/flip/flip-clock";
 import { TimerBadge } from "@/components/timer/timer-badge";
@@ -14,11 +15,13 @@ import { NextDue } from "@/components/todo/next-due";
 import { TodoPanel } from "@/components/todo/todo-panel";
 import { TodosProvider } from "@/components/todo/todos-provider";
 import { Toolbar, ToolbarButton, ToolbarDivider } from "@/components/ui/toolbar";
+import { useClockAppearance } from "@/hooks/use-clock-appearance";
 import { useFullscreen } from "@/hooks/use-fullscreen";
 import { useIdle } from "@/hooks/use-idle";
 import { usePictureInPicture } from "@/hooks/use-picture-in-picture";
 import { useStoredState } from "@/hooks/use-stored-state";
 import { useWakeLock } from "@/hooks/use-wake-lock";
+import { appearanceStyle } from "@/lib/clock-appearance";
 import type { HourFormat } from "@/lib/time";
 
 export function ClockScreen() {
@@ -27,6 +30,8 @@ export function ClockScreen() {
   const [showSeconds, setShowSeconds] = useStoredState("clock.seconds", false);
   const [todosOpen, setTodosOpen] = useStoredState("clock.todos", false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const look = useClockAppearance();
+  const stageStyle = { background: look.theme.stage, ...appearanceStyle(look.theme, look.font) };
   // Keep the controls up while the account menu is open (e.g. mid Telegram link).
   const idle = useIdle(3000) && !menuOpen;
   const fullscreen = useFullscreen();
@@ -37,9 +42,14 @@ export function ClockScreen() {
   return (
     <TodosProvider>
       <div className="flex min-h-dvh flex-1">
+        {/* The clock's stage: only this area takes the chosen theme and font. */}
         <div
-          className={`relative flex min-w-0 flex-1 flex-col ${idle && !todosOpen ? "cursor-none" : ""}`}
+          className={`relative isolate flex min-w-0 flex-1 flex-col ${
+            look.theme.tone === "light" ? "clock-stage-light" : ""
+          } ${idle && !todosOpen ? "cursor-none" : ""}`}
+          style={stageStyle}
         >
+          <ClockScene theme={look.theme} />
           <header className={`relative z-20 flex items-center justify-between gap-4 px-6 py-5 ${chrome}`}>
             <Link href="/" aria-label="FlipDue home" className="text-sm text-muted transition-colors hover:text-fg">
               <Logo markClassName="size-6" />
@@ -147,7 +157,13 @@ export function ClockScreen() {
 
         <TimerWatcher />
         {pip.pipWindow && (
-          <CompactClock target={pip.pipWindow} format={format} showSeconds={showSeconds} />
+          <CompactClock
+            target={pip.pipWindow}
+            format={format}
+            showSeconds={showSeconds}
+            stageStyle={stageStyle}
+            light={look.theme.tone === "light"}
+          />
         )}
       </div>
     </TodosProvider>

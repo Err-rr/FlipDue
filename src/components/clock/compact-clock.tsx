@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { FlipClock } from "@/components/flip/flip-clock";
 import { useTodos } from "@/components/todo/todos-provider";
@@ -11,6 +12,9 @@ type CompactClockProps = {
   target: Window;
   format: HourFormat;
   showSeconds: boolean;
+  /** The clock's theme and font, so the overlay matches the main clock. */
+  stageStyle?: CSSProperties;
+  light?: boolean;
 };
 
 /** One quiet line under the overlay clock: what's next and how long is left. */
@@ -31,9 +35,14 @@ function CompactNextDue() {
 }
 
 /** The clock as it appears inside the always-on-top Picture-in-Picture window. */
-export function CompactClock({ target, format, showSeconds }: CompactClockProps) {
+export function CompactClock({ target, format, showSeconds, stageStyle, light }: CompactClockProps) {
   return createPortal(
-    <div className="flex h-screen w-screen flex-col items-center justify-center gap-3 overflow-hidden bg-bg">
+    <div
+      className={`flex h-screen w-screen flex-col items-center justify-center gap-3 overflow-hidden bg-bg ${
+        light ? "clock-stage-light" : ""
+      }`}
+      style={stageStyle}
+    >
       <FlipClock
         format={format}
         showSeconds={showSeconds}
