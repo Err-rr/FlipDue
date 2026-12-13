@@ -37,9 +37,23 @@ export function dueOffsets(todo: ReminderTodo, now: number): number[] {
 
 const escapeHtml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
+/** The profile default, used when a saved time zone isn't a real one. */
+export const FALLBACK_TIME_ZONE = "Asia/Kolkata";
+
+/** A time zone Intl accepts. A bad value saved on a profile must never crash the reminder job. */
+export function safeTimeZone(timeZone: string | null | undefined): string {
+  if (!timeZone) return FALLBACK_TIME_ZONE;
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone });
+    return timeZone;
+  } catch {
+    return FALLBACK_TIME_ZONE;
+  }
+}
+
 function zoned(iso: string | number, timeZone: string) {
   const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
+    timeZone: safeTimeZone(timeZone),
     year: "numeric",
     month: "2-digit",
     day: "2-digit",

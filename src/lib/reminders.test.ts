@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dueOffsets, parseAction, reminderText, whenText, type ReminderTodo } from "./reminders";
+import { dueOffsets, parseAction, reminderText, safeTimeZone, whenText, type ReminderTodo } from "./reminders";
 
 // 12 Dec 2026, 08:30 UTC = 14:00 in India.
 const NOW = Date.UTC(2026, 11, 12, 8, 30);
@@ -81,5 +81,23 @@ describe("parseAction", () => {
     expect(parseAction(`snooze:${ID}`)).toEqual({ kind: "snooze", todoId: ID });
     expect(parseAction("delete:everything")).toBeNull();
     expect(parseAction(undefined)).toBeNull();
+  });
+});
+
+describe("safeTimeZone", () => {
+  it("keeps real time zones", () => {
+    expect(safeTimeZone("Europe/London")).toBe("Europe/London");
+  });
+
+  it("falls back for junk a person could save on their profile", () => {
+    expect(safeTimeZone("Mars/Olympus")).toBe(IST);
+    expect(safeTimeZone("")).toBe(IST);
+    expect(safeTimeZone(null)).toBe(IST);
+  });
+
+  it("never lets a bad time zone throw while writing a reminder", () => {
+    expect(reminderText(todo({ due_at: min(10) }), NOW, "not a zone")).toBe(
+      "⏰ <b>Submit assignment</b>\nbefore 14:10 · in 10 min",
+    );
   });
 });
