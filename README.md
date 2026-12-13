@@ -125,6 +125,9 @@ and get a Telegram message a few minutes before something is due.
 | ▣ | Compact always-on-top overlay (Chrome and Edge) |
 | ⛶ | Full screen |
 
+On phones, ↻ and 🎨 sit at the top next to your avatar, so the bottom bar keeps
+only what you reach for most.
+
 ## Install it like an app
 
 FlipDue is a website you can install (a PWA), so there's no app store and nothing
