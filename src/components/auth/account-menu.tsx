@@ -55,7 +55,7 @@ export function AccountMenu({ onOpenChange }: { onOpenChange?: (open: boolean) =
           <TelegramConnect {...telegram} />
           <Link
             href="/install"
-            className="block border-t border-line px-3 py-2 text-sm text-muted transition-colors hover:bg-white/[0.04] hover:text-fg"
+            className="block border-t border-line px-3 py-2 text-sm text-muted transition-colors hover:bg-tint/[0.04] hover:text-fg"
           >
             Install on your phone
           </Link>
@@ -65,7 +65,7 @@ export function AccountMenu({ onOpenChange }: { onOpenChange?: (open: boolean) =
               setOpen(false);
               signOut();
             }}
-            className="w-full rounded-lg px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-white/[0.04] hover:text-fg"
+            className="w-full rounded-lg px-3 py-2 text-left text-sm text-muted transition-colors hover:bg-tint/[0.04] hover:text-fg"
           >
             Sign out
           </button>

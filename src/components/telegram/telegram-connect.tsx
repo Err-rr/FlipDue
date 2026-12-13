@@ -34,7 +34,7 @@ export function TelegramConnect({ state, connect, disconnect, cancel, className 
           <button
             type="button"
             onClick={connect}
-            className="mt-2.5 h-8 w-full rounded-lg border border-line-strong text-xs text-fg transition-colors hover:bg-white/[0.04]"
+            className="mt-2.5 h-8 w-full rounded-lg border border-line-strong text-xs text-fg transition-colors hover:bg-tint/[0.04]"
           >
             Connect Telegram
           </button>
@@ -50,7 +50,7 @@ export function TelegramConnect({ state, connect, disconnect, cancel, className 
             href={state.link}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-2.5 flex h-8 w-full items-center justify-center rounded-lg bg-fg text-xs font-medium text-bg transition-colors hover:bg-white"
+            className="mt-2.5 flex h-8 w-full items-center justify-center rounded-lg bg-fg text-xs font-medium text-bg transition-colors hover:bg-tint"
           >
             Open Telegram
           </a>

@@ -53,8 +53,8 @@ export function CountdownPanel() {
                 aria-pressed={minutes === m}
                 className={`h-8 rounded-full px-3 font-mono text-xs tabular-nums transition-colors ${
                   minutes === m
-                    ? "bg-white/[0.08] text-fg"
-                    : "text-muted hover:bg-white/[0.04] hover:text-fg"
+                    ? "bg-tint/[0.08] text-fg"
+                    : "text-muted hover:bg-tint/[0.04] hover:text-fg"
                 }`}
               >
                 {m}m

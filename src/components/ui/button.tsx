@@ -8,7 +8,7 @@ type ButtonProps = ComponentProps<"button"> & {
 export function Button({ variant = "ghost", className = "", ...rest }: ButtonProps) {
   const look =
     variant === "primary"
-      ? "bg-fg text-bg hover:bg-white"
+      ? "bg-fg text-bg hover:bg-tint"
       : "border border-line text-muted hover:border-line-strong hover:text-fg";
   return (
     <button

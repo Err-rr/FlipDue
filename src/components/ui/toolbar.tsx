@@ -39,7 +39,7 @@ export function ToolbarButton({
       aria-label={label}
       aria-pressed={active}
       className={`inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-full px-2.5 font-mono text-[11px] uppercase tracking-[0.12em] transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-line-strong disabled:cursor-not-allowed disabled:opacity-35 ${
-        active ? "bg-white/[0.08] text-fg" : "text-muted hover:bg-white/[0.04] hover:text-fg"
+        active ? "bg-tint/[0.08] text-fg" : "text-muted hover:bg-tint/[0.04] hover:text-fg"
       } ${className}`}
       {...rest}
     >

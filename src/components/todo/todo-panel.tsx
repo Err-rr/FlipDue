@@ -41,7 +41,7 @@ export function TodoPanel({ format, onClose }: { format: HourFormat; onClose: ()
           type="button"
           onClick={onClose}
           aria-label="Close to-dos"
-          className="flex size-8 items-center justify-center rounded-full text-muted hover:bg-white/[0.04] hover:text-fg"
+          className="flex size-8 items-center justify-center rounded-full text-muted hover:bg-tint/[0.04] hover:text-fg"
         >
           <X size={16} strokeWidth={1.75} />
         </button>
@@ -64,7 +64,7 @@ export function TodoPanel({ format, onClose }: { format: HourFormat; onClose: ()
         {status === "loading" && (
           <ul className="flex flex-col gap-3 py-4" aria-busy>
             {[0, 1, 2].map((i) => (
-              <li key={i} className="h-10 animate-pulse rounded-lg bg-white/[0.03]" />
+              <li key={i} className="h-10 animate-pulse rounded-lg bg-tint/[0.03]" />
             ))}
           </ul>
         )}

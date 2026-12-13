@@ -8,7 +8,7 @@ function ReminderPreview() {
   return (
     <div className="w-[260px] rounded-2xl border border-line bg-[#141414]/95 p-3.5 shadow-[0_24px_60px_-20px_rgb(0_0_0/0.9)] backdrop-blur">
       <div className="flex items-center gap-2 text-[11px] text-faint">
-        <span className="flex size-5 items-center justify-center rounded-full bg-white/[0.06]">
+        <span className="flex size-5 items-center justify-center rounded-full bg-tint/[0.06]">
           <Send aria-hidden size={10} className="text-muted" />
         </span>
         FlipDue bot · now
@@ -18,8 +18,8 @@ function ReminderPreview() {
       </p>
       <p className="mt-0.5 font-mono text-[11px] text-muted">before 20:00 · in 10 min · ↻ every Thu</p>
       <div className="mt-3 grid grid-cols-2 gap-1.5">
-        <span className="rounded-lg bg-white/[0.05] py-1.5 text-center text-[11px] text-muted">✅ Done</span>
-        <span className="rounded-lg bg-white/[0.05] py-1.5 text-center text-[11px] text-muted">💤 Snooze 10m</span>
+        <span className="rounded-lg bg-tint/[0.05] py-1.5 text-center text-[11px] text-muted">✅ Done</span>
+        <span className="rounded-lg bg-tint/[0.05] py-1.5 text-center text-[11px] text-muted">💤 Snooze 10m</span>
       </div>
     </div>
   );
@@ -50,7 +50,7 @@ export function Hero() {
           <div className="mt-10 flex flex-wrap items-center justify-center gap-3 lg:justify-start">
             <Link
               href="/clock"
-              className="inline-flex h-11 items-center rounded-full bg-fg px-6 text-sm font-medium text-bg transition-colors hover:bg-white"
+              className="inline-flex h-11 items-center rounded-full bg-fg px-6 text-sm font-medium text-bg transition-colors hover:bg-tint"
             >
               Open the clock
             </Link>

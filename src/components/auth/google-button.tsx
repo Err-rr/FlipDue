@@ -25,7 +25,7 @@ export function GoogleButton({ className = "" }: { className?: string }) {
         setBusy(true);
         signInWithGoogle().catch(() => setBusy(false));
       }}
-      className={`inline-flex h-11 items-center justify-center gap-3 rounded-full bg-fg px-6 text-sm font-medium text-bg transition-colors hover:bg-white disabled:opacity-60 ${className}`}
+      className={`inline-flex h-11 items-center justify-center gap-3 rounded-full bg-fg px-6 text-sm font-medium text-bg transition-colors hover:bg-tint disabled:opacity-60 ${className}`}
     >
       <GoogleMark />
       {busy ? "Opening Google…" : "Continue with Google"}

@@ -17,7 +17,7 @@ export default function NotFound() {
         <div className="flex items-center gap-4">
           <Link
             href="/clock"
-            className="rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg transition-colors hover:bg-white"
+            className="rounded-full bg-fg px-4 py-2 text-sm font-medium text-bg transition-colors hover:bg-tint"
           >
             Open the clock
           </Link>

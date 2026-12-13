@@ -68,7 +68,7 @@ export function InstallGuide() {
             <button
               type="button"
               onClick={install}
-              className="h-9 rounded-full bg-fg px-4 text-sm font-medium text-bg transition-colors hover:bg-white"
+              className="h-9 rounded-full bg-fg px-4 text-sm font-medium text-bg transition-colors hover:bg-tint"
             >
               Install app
             </button>
@@ -85,7 +85,7 @@ export function InstallGuide() {
             aria-selected={tab === t.id}
             onClick={() => setPicked(t.id)}
             className={`h-8 rounded-full px-4 text-sm transition-colors ${
-              tab === t.id ? "bg-white/[0.08] text-fg" : "text-muted hover:text-fg"
+              tab === t.id ? "bg-tint/[0.08] text-fg" : "text-muted hover:text-fg"
             }`}
           >
             {t.label}

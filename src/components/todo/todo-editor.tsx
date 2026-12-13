@@ -16,7 +16,7 @@ const REPEAT_LABEL: Record<Repeat, string> = { daily: "Daily", weekly: "Weekly",
 
 const chip = (on: boolean, shape = "px-2.5 font-mono") =>
   `h-6 rounded-full border ${shape} text-[11px] transition-colors ${
-    on ? "border-line-strong bg-white/[0.08] text-fg" : "border-line text-muted hover:text-fg"
+    on ? "border-line-strong bg-tint/[0.08] text-fg" : "border-line text-muted hover:text-fg"
   }`;
 
 const field =
@@ -85,7 +85,7 @@ export function TodoEditor({ initial, submitLabel, onSubmit, onCancel, resetTo, 
               aria-checked={form.mode === m.id}
               onClick={() => set({ mode: m.id })}
               className={`h-7 rounded-full px-3 text-xs transition-colors ${
-                form.mode === m.id ? "bg-white/[0.08] text-fg" : "text-muted hover:text-fg"
+                form.mode === m.id ? "bg-tint/[0.08] text-fg" : "text-muted hover:text-fg"
               }`}
             >
               {m.label}
@@ -209,7 +209,7 @@ export function TodoEditor({ initial, submitLabel, onSubmit, onCancel, resetTo, 
         <button
           type="submit"
           disabled={saving}
-          className="h-8 rounded-full bg-fg px-4 text-xs font-medium text-bg transition-colors hover:bg-white disabled:opacity-50"
+          className="h-8 rounded-full bg-fg px-4 text-xs font-medium text-bg transition-colors hover:bg-tint disabled:opacity-50"
         >
           {saving ? "Saving…" : submitLabel}
         </button>

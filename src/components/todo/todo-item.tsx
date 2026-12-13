@@ -89,7 +89,7 @@ export function TodoItem({ todo, now, format }: { todo: Todo; now: number; forma
           type="button"
           onClick={() => setEditing(true)}
           aria-label={`Edit "${todo.title}"`}
-          className="flex size-7 items-center justify-center rounded-full text-faint hover:bg-white/[0.04] hover:text-fg"
+          className="flex size-7 items-center justify-center rounded-full text-faint hover:bg-tint/[0.04] hover:text-fg"
         >
           <Pencil size={13} strokeWidth={1.75} />
         </button>
@@ -97,7 +97,7 @@ export function TodoItem({ todo, now, format }: { todo: Todo; now: number; forma
           type="button"
           onClick={() => remove(todo.id)}
           aria-label={`Delete "${todo.title}"`}
-          className="flex size-7 items-center justify-center rounded-full text-faint hover:bg-white/[0.04] hover:text-late"
+          className="flex size-7 items-center justify-center rounded-full text-faint hover:bg-tint/[0.04] hover:text-late"
         >
           <Trash2 size={13} strokeWidth={1.75} />
         </button>
