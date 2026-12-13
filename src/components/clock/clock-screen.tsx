@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { ListTodo, Maximize, Minimize, Palette, PictureInPicture2 } from "lucide-react";
+import { useRef, useState } from "react";
+import { ListTodo, Maximize, Minimize, Palette, PictureInPicture2, RotateCw } from "lucide-react";
 import Link from "next/link";
 import { AccountMenu } from "@/components/auth/account-menu";
 import { Logo } from "@/components/brand/logo";
@@ -17,12 +17,13 @@ import { TodoPanel } from "@/components/todo/todo-panel";
 import { TodosProvider } from "@/components/todo/todos-provider";
 import { Toolbar, ToolbarButton, ToolbarDivider } from "@/components/ui/toolbar";
 import { useClockAppearance } from "@/hooks/use-clock-appearance";
+import { useElementSize } from "@/hooks/use-element-size";
 import { useFullscreen } from "@/hooks/use-fullscreen";
 import { useIdle } from "@/hooks/use-idle";
 import { usePictureInPicture } from "@/hooks/use-picture-in-picture";
 import { useStoredState } from "@/hooks/use-stored-state";
 import { useWakeLock } from "@/hooks/use-wake-lock";
-import { appearanceStyle } from "@/lib/clock-appearance";
+import { appearanceStyle, cardWidthFor } from "@/lib/clock-appearance";
 import type { HourFormat } from "@/lib/time";
 
 export function ClockScreen() {
@@ -34,6 +35,12 @@ export function ClockScreen() {
   const look = useClockAppearance();
   const stageStyle = { background: look.theme.stage, ...appearanceStyle(look.theme, look.font) };
   const [lookOpen, setLookOpen] = useState(false);
+  const mainRef = useRef<HTMLElement>(null);
+  const mainSize = useElementSize(mainRef);
+  // Turned 90°: the clock lies in a box as wide as the stage is tall.
+  const turned = mode === "clock" && look.rotated && mainSize !== null;
+  const turnedBox = mainSize && { width: mainSize.height, height: mainSize.width };
+  const turnedCards = turnedBox && cardWidthFor(turnedBox, showSeconds);
   // Keep the controls up while a menu is open (e.g. mid Telegram link).
   const idle = useIdle(3000) && !menuOpen && !lookOpen;
   const fullscreen = useFullscreen();
@@ -63,9 +70,30 @@ export function ClockScreen() {
           </header>
 
           {/* A size container, so the cards shrink when the to-do panel takes room. */}
-          <main className="@container flex flex-1 flex-col items-center justify-center gap-8 px-4">
+          <main
+            ref={mainRef}
+            className="@container relative flex flex-1 flex-col items-center justify-center gap-8 px-4"
+          >
             {mode === "timer" ? (
               <TimerPanel />
+            ) : turned && turnedBox && turnedCards ? (
+              <div
+                className="absolute left-1/2 top-1/2 flex flex-col items-center justify-center gap-8 transition-transform duration-500"
+                style={{
+                  width: turnedBox.width,
+                  height: turnedBox.height,
+                  transform: "translate(-50%, -50%) rotate(90deg)",
+                }}
+              >
+                <FlipClock
+                  format={format}
+                  showSeconds={showSeconds}
+                  info={look.info}
+                  cardWidth={`${turnedCards.width}px`}
+                  className={turnedCards.stacked ? "flex-col" : ""}
+                />
+                <NextDue format={format} />
+              </div>
             ) : (
               <>
                 {/* Side by side on wide screens, stacked on portrait phones. */}
@@ -127,6 +155,12 @@ export function ClockScreen() {
                   >
                     Sec
                   </ToolbarButton>
+                  <ToolbarButton
+                    label={look.rotated ? "Turn the clock back" : "Turn the clock 90°"}
+                    active={look.rotated}
+                    onClick={() => look.setRotated((r) => !r)}
+                    icon={<RotateCw size={15} strokeWidth={1.75} />}
+                  />
                 </>
               )}
               <ToolbarDivider />
