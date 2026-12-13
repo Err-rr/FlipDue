@@ -113,11 +113,12 @@ export function ClockScreen() {
               {mode === "clock" && (
                 <>
                   <ToolbarDivider />
-                  <ToolbarButton label="24-hour" active={format === "24h"} onClick={() => setFormat("24h")}>
-                    24h
-                  </ToolbarButton>
-                  <ToolbarButton label="12-hour" active={format === "12h"} onClick={() => setFormat("12h")}>
-                    12h
+                  <ToolbarButton
+                    label={format === "24h" ? "24-hour clock (switch to 12-hour)" : "12-hour clock (switch to 24-hour)"}
+                    onClick={() => setFormat(format === "24h" ? "12h" : "24h")}
+                    className="w-12"
+                  >
+                    {format}
                   </ToolbarButton>
                   <ToolbarButton
                     label="Show seconds"
