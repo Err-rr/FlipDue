@@ -1,9 +1,12 @@
 import "server-only";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import type { ReminderTodo } from "@/lib/reminders";
+import type { SummaryProfile } from "@/lib/summaries";
 import type { TimerPing } from "@/lib/timer-pings";
+import type { Todo } from "@/lib/todos";
 import type { BotStore } from "./telegram-bot";
 import { claimKey, type Recipient, type ReminderStore } from "./reminder-job";
+import type { SummaryStore } from "./summary-job";
 import type { TimerPingStore } from "./timer-ping-job";
 
 const COLUMNS = "id,user_id,title,time_mode,starts_at,due_at,done_at,remind_minutes,snoozed_until,repeat,repeat_weekdays";
@@ -77,6 +80,45 @@ export function timerPingStore(db: SupabaseClient): TimerPingStore {
       ) as TimerPing[];
     },
     recipients: reminderStore(db).recipients,
+  };
+}
+
+const SUMMARY_PROFILE_COLUMNS =
+  "id,telegram_chat_id,time_zone,daily_summary_at,weekly_summary_day,weekly_summary_at,daily_summary_sent,weekly_summary_sent";
+const TODO_COLUMNS = "id,title,time_mode,starts_at,due_at,done_at,created_at,remind_minutes,repeat,repeat_weekdays";
+
+export function summaryStore(db: SupabaseClient): SummaryStore {
+  return {
+    async profiles() {
+      return check(
+        await db
+          .from("profiles")
+          .select(SUMMARY_PROFILE_COLUMNS)
+          .not("telegram_chat_id", "is", null)
+          .or("daily_summary_at.not.is.null,weekly_summary_at.not.is.null"),
+      ) as SummaryProfile[];
+    },
+    async todos(userId, sinceIso) {
+      return check(
+        await db
+          .from("todos")
+          .select(TODO_COLUMNS)
+          .eq("user_id", userId)
+          .or(`done_at.is.null,done_at.gte.${sinceIso}`),
+      ) as Todo[];
+    },
+    async claim(userId, kind, day) {
+      const column = kind === "daily" ? "daily_summary_sent" : "weekly_summary_sent";
+      const rows = check(
+        await db
+          .from("profiles")
+          .update({ [column]: day })
+          .eq("id", userId)
+          .or(`${column}.is.null,${column}.neq.${day}`)
+          .select("id"),
+      ) as { id: string }[];
+      return rows.length > 0;
+    },
   };
 }
 
