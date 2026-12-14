@@ -300,5 +300,3 @@ Open <http://localhost:3000>. The clock, timers and themes work with an empty
 - [x] Daily and weekly summaries on Telegram
 - [ ] WhatsApp reminders
 - [ ] Custom domain
-
-The full plan is in [`docs/ROADMAP.md`](docs/ROADMAP.md).
