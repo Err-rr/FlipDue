@@ -41,13 +41,17 @@ export function FlipCard({ value, corner, labels, className = "" }: FlipCardProp
 
       {flipping && (
         <>
+          <div key={`s-${current}`} className="flip-shade" aria-hidden />
           <div key={`t-${current}`} className="flip-half flip-top flip-flap-top" aria-hidden>
             <span>{previous}</span>
           </div>
           <div
             key={`b-${current}`}
             className="flip-half flip-bottom flip-flap-bottom"
-            onAnimationEnd={() => setPrevious(current)}
+            onAnimationEnd={(e) => {
+              // Only the flap's own landing settles the card, not its shading layer.
+              if (e.target === e.currentTarget && !e.pseudoElement) setPrevious(current);
+            }}
             aria-hidden
           >
             <span>{current}</span>
