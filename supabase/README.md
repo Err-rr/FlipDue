@@ -13,7 +13,7 @@ createdb fd_test
 ```
 
 ```bash
-psql -v ON_ERROR_STOP=1 -d fd_test -f supabase/tests/mock-supabase.sql -f supabase/migrations/20261212170000_profiles_and_todos.sql -f supabase/migrations/20261212180000_grant_data_api_access.sql -f supabase/migrations/20261212190000_telegram_reminders.sql -f supabase/migrations/20261213090000_repeating_todos.sql -f supabase/migrations/20261213120000_abuse_limits.sql -f supabase/migrations/20261213150000_timer_pings.sql -f supabase/tests/rls-check.sql -f supabase/tests/telegram-check.sql -f supabase/tests/repeat-check.sql -f supabase/tests/limits-check.sql -f supabase/tests/timer-pings-check.sql
+psql -v ON_ERROR_STOP=1 -d fd_test -f supabase/tests/mock-supabase.sql -f supabase/migrations/20261212170000_profiles_and_todos.sql -f supabase/migrations/20261212180000_grant_data_api_access.sql -f supabase/migrations/20261212190000_telegram_reminders.sql -f supabase/migrations/20261213090000_repeating_todos.sql -f supabase/migrations/20261213120000_abuse_limits.sql -f supabase/migrations/20261213150000_timer_pings.sql -f supabase/migrations/20261214100000_summaries.sql -f supabase/tests/rls-check.sql -f supabase/tests/telegram-check.sql -f supabase/tests/repeat-check.sql -f supabase/tests/limits-check.sql -f supabase/tests/timer-pings-check.sql -f supabase/tests/summaries-check.sql
 ```
 
 The cron job needs Supabase's `pg_cron`, `pg_net` and Vault, so locally it runs
