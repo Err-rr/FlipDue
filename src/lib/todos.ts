@@ -104,16 +104,6 @@ export function focusTodo(todos: Todo[], now: number): Todo | null {
   return urgent ?? todos.find((t) => !t.done_at) ?? null;
 }
 
-/** The open to-do whose deadline comes next (not already overdue), or null. */
-export function nextDue(todos: Todo[], now: number): Todo | null {
-  let best: Todo | null = null;
-  for (const t of todos) {
-    if (t.done_at || !t.due_at || ms(t.due_at) <= now) continue;
-    if (!best || ms(t.due_at) < ms(best.due_at)) best = t;
-  }
-  return best;
-}
-
 export function formatClockTime(date: Date, format: HourFormat): string {
   const h = date.getHours();
   const m = pad2(date.getMinutes());
