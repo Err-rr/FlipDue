@@ -8,6 +8,7 @@ import { useTelegram } from "@/components/telegram/use-telegram";
 import { useNow } from "@/hooks/use-now";
 import { emptyForm } from "@/lib/todo-form";
 import type { HourFormat } from "@/lib/time";
+import { GROUP_LABEL, todoGroup, type Todo, type TodoGroup } from "@/lib/todos";
 import { TodoEditor } from "./todo-editor";
 import { TodoItem } from "./todo-item";
 import { useTodos } from "./todos-provider";
@@ -87,11 +88,21 @@ export function TodoPanel({ format, onClose }: { format: HourFormat; onClose: ()
             {open.length === 0 && (
               <p className="py-8 text-center text-sm text-faint">Nothing due. Enjoy it.</p>
             )}
-            <ul className="divide-y divide-line">
-              {open.map((t) => (
-                <TodoItem key={t.id} todo={t} now={now} format={format} />
-              ))}
-            </ul>
+            {/* Already in list order; labelled once there's more than one kind. */}
+            {groupsOf(open).map(([group, items], _, all) => (
+              <section key={group} aria-label={GROUP_LABEL[group]}>
+                {all.length > 1 && (
+                  <h3 className="pb-1 pt-5 font-mono text-[10px] uppercase tracking-[0.16em] text-faint">
+                    {GROUP_LABEL[group]}
+                  </h3>
+                )}
+                <ul className="divide-y divide-line">
+                  {items.map((t) => (
+                    <TodoItem key={t.id} todo={t} now={now} format={format} />
+                  ))}
+                </ul>
+              </section>
+            ))}
 
             {done.length > 0 && (
               <div className="mt-4">
@@ -121,4 +132,16 @@ export function TodoPanel({ format, onClose }: { format: HourFormat; onClose: ()
       )}
     </aside>
   );
+}
+
+/** Consecutive runs of the same group, keeping the list's order. */
+function groupsOf(todos: Todo[]): [TodoGroup, Todo[]][] {
+  const out: [TodoGroup, Todo[]][] = [];
+  for (const t of todos) {
+    const g = todoGroup(t);
+    const last = out[out.length - 1];
+    if (last && last[0] === g) last[1].push(t);
+    else out.push([g, [t]]);
+  }
+  return out;
 }
