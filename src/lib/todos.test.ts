@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { describeTime, nextDue, relativeTo, sortTodos, todoState, type Todo } from "./todos";
+import { describeTime, focusTodo, relativeTo, sortTodos, todoState, type Todo } from "./todos";
 
 const NOW = new Date(2026, 11, 12, 14, 0).getTime(); // Sat 12 Dec 2026, 14:00 local
 const at = (h: number, m = 0, dayOffset = 0) =>
@@ -40,38 +40,73 @@ describe("todoState", () => {
 });
 
 describe("sortTodos", () => {
-  it("puts timed first by due time, then untimed newest first, then done", () => {
+  it("puts no-time first, then one-off dated, then daily, weekly, monthly, yearly, then done", () => {
     const list = [
       todo({ title: "done", done_at: at(12) }),
-      todo({ title: "old anytime", created_at: at(8) }),
-      todo({ title: "late deadline", time_mode: "deadline", due_at: at(20) }),
+      todo({ title: "yearly", time_mode: "deadline", due_at: at(14, 30), repeat: "yearly" }),
       todo({ title: "new anytime", created_at: at(11) }),
-      todo({ title: "early deadline", time_mode: "deadline", due_at: at(15) }),
+      todo({ title: "weekly", time_mode: "deadline", due_at: at(16), repeat: "weekly", repeat_weekdays: [1] }),
+      todo({ title: "late one-off", time_mode: "deadline", due_at: at(20) }),
+      todo({ title: "monthly", time_mode: "deadline", due_at: at(15), repeat: "monthly" }),
+      todo({ title: "old anytime", created_at: at(8) }),
+      todo({ title: "daily", time_mode: "deadline", due_at: at(21), repeat: "daily" }),
+      todo({ title: "early one-off", time_mode: "window", starts_at: at(14, 30), due_at: at(15) }),
+      todo({ title: "older done", done_at: at(9) }),
     ];
     expect(sortTodos(list).map((t) => t.title)).toEqual([
-      "early deadline",
-      "late deadline",
-      "new anytime",
       "old anytime",
+      "new anytime",
+      "early one-off",
+      "late one-off",
+      "daily",
+      "weekly",
+      "monthly",
+      "yearly",
       "done",
+      "older done",
     ]);
+  });
+
+  it("orders each repeat group by when it's due", () => {
+    const list = [
+      todo({ title: "Fri", time_mode: "deadline", due_at: at(23), repeat: "weekly" }),
+      todo({ title: "Thu", time_mode: "deadline", due_at: at(18), repeat: "weekly" }),
+    ];
+    expect(sortTodos(list).map((t) => t.title)).toEqual(["Thu", "Fri"]);
   });
 });
 
-describe("nextDue", () => {
-  it("skips done, untimed and overdue to-dos", () => {
-    const list = [
-      todo({ title: "overdue", time_mode: "deadline", due_at: at(13) }),
-      todo({ title: "done", time_mode: "deadline", due_at: at(14, 10), done_at: at(12) }),
-      todo({ title: "anytime" }),
+describe("focusTodo", () => {
+  const sorted = (list: Todo[]) => sortTodos(list);
+
+  it("shows the top of the list when nothing is urgent", () => {
+    const list = sorted([
       todo({ title: "later", time_mode: "deadline", due_at: at(18) }),
-      todo({ title: "next", time_mode: "window", starts_at: at(14, 30), due_at: at(15) }),
-    ];
-    expect(nextDue(list, NOW)?.title).toBe("next");
+      todo({ title: "first anytime", created_at: at(8) }),
+      todo({ title: "second anytime", created_at: at(9) }),
+    ]);
+    expect(focusTodo(list, NOW)?.title).toBe("first anytime");
   });
 
-  it("returns null when nothing is coming up", () => {
-    expect(nextDue([todo({})], NOW)).toBeNull();
+  it("lets a deadline within 15 minutes, or an overdue one, jump ahead", () => {
+    const soon = sorted([todo({ title: "anytime" }), todo({ title: "soon", time_mode: "deadline", due_at: at(14, 10) })]);
+    expect(focusTodo(soon, NOW)?.title).toBe("soon");
+    const late = sorted([todo({ title: "anytime" }), todo({ title: "late", time_mode: "deadline", due_at: at(13) })]);
+    expect(focusTodo(late, NOW)?.title).toBe("late");
+  });
+
+  it("treats a window as urgent from just before it starts", () => {
+    const list = sorted([
+      todo({ title: "anytime" }),
+      todo({ title: "gym", time_mode: "window", starts_at: at(14, 10), due_at: at(15), repeat: "daily" }),
+    ]);
+    expect(focusTodo(list, NOW)?.title).toBe("gym");
+  });
+
+  it("moves to the next one once the shown one is done, and is null when all are done", () => {
+    const list = sorted([todo({ title: "a", created_at: at(8), done_at: at(13) }), todo({ title: "b", created_at: at(9) })]);
+    expect(focusTodo(list, NOW)?.title).toBe("b");
+    expect(focusTodo(sorted([todo({ done_at: at(13) })]), NOW)).toBeNull();
   });
 });
 

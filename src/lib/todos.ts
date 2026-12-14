@@ -45,19 +45,63 @@ export function todoState(todo: Todo, now: number): TodoState {
   return "later";
 }
 
+/** Groups the list is arranged in, top to bottom. */
+export type TodoGroup = "anytime" | "scheduled" | "daily" | "weekly" | "monthly" | "yearly" | "done";
+
+export const GROUP_ORDER: TodoGroup[] = ["anytime", "scheduled", "daily", "weekly", "monthly", "yearly", "done"];
+
+export const GROUP_LABEL: Record<TodoGroup, string> = {
+  anytime: "Anytime",
+  scheduled: "Scheduled",
+  daily: "Daily",
+  weekly: "Weekly",
+  monthly: "Monthly",
+  yearly: "Yearly",
+  done: "Done",
+};
+
+export function todoGroup(todo: Todo): TodoGroup {
+  if (todo.done_at) return "done";
+  if (!todo.due_at) return "anytime";
+  return todo.repeat ?? "scheduled";
+}
+
 /**
- * Order for the list: open timed to-dos by due time, then open ones with no
- * time (newest first), then done ones (most recently finished first).
+ * Order for the list: to-dos with no time first (oldest first, like a
+ * queue), then one-off dated ones, then repeats from the shortest cycle to
+ * the longest (daily, weekly, monthly, yearly), each by when it's due. Done
+ * ones go last, most recently finished first.
  */
 export function sortTodos(todos: Todo[]): Todo[] {
-  const rank = (t: Todo) => (t.done_at ? 2 : t.due_at ? 0 : 1);
+  const rank = (t: Todo) => GROUP_ORDER.indexOf(todoGroup(t));
   return [...todos].sort((a, b) => {
     const r = rank(a) - rank(b);
     if (r !== 0) return r;
-    if (rank(a) === 0) return ms(a.due_at) - ms(b.due_at);
-    if (rank(a) === 1) return ms(b.created_at) - ms(a.created_at);
-    return ms(b.done_at) - ms(a.done_at);
+    const group = todoGroup(a);
+    if (group === "anytime") return ms(a.created_at) - ms(b.created_at);
+    if (group === "done") return ms(b.done_at) - ms(a.done_at);
+    return ms(a.due_at) - ms(b.due_at);
   });
+}
+
+/** How close a deadline must be to jump ahead of the list order under the clock. */
+export const URGENT_MS = 15 * 60_000;
+
+/**
+ * The one to-do shown under the clock: the top of the list, except that
+ * anything overdue, under way, or due within 15 minutes comes first (the
+ * earliest of those), so a deadline is never hidden behind an "anytime" task.
+ * `todos` must already be in list order.
+ */
+export function focusTodo(todos: Todo[], now: number): Todo | null {
+  let urgent: Todo | null = null;
+  for (const t of todos) {
+    if (t.done_at || !t.due_at) continue;
+    const startsOrDue = t.time_mode === "window" && t.starts_at ? ms(t.starts_at) : ms(t.due_at);
+    if (startsOrDue - now > URGENT_MS) continue;
+    if (!urgent || ms(t.due_at) < ms(urgent.due_at)) urgent = t;
+  }
+  return urgent ?? todos.find((t) => !t.done_at) ?? null;
 }
 
 /** The open to-do whose deadline comes next (not already overdue), or null. */
