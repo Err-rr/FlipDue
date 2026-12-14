@@ -27,6 +27,7 @@
 - [x] Each person's time zone kept in sync for message times
 - [x] Countdown and Pomodoro timers ping Telegram when they end (added after Phase 5)
 - [x] Nightly clean-up of scheduler logs and spent records, to stay inside the free plan
+- [x] Daily and weekly Telegram summaries ("3/5 done" and what's left), at times each person picks
 
 ## Phase 4: Repeating to-dos ✅
 - [x] Daily, weekly (chosen days), monthly, yearly, in each person's time zone

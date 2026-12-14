@@ -46,6 +46,11 @@ Google's review; Google will show the exact requirements when you click it.
 - [ ] Tick it done. Does the next one appear for the following week?
 - [ ] Untick the first one. Does the extra copy disappear?
 
+## 6. Summaries (2 min)
+
+- [ ] Avatar → **Summaries** → turn on **Daily** and set the time 2 minutes from now. Does "Today: x/y done" arrive on Telegram, listing what's left?
+- [ ] Turn on **Weekly**, pick today and a time 2 minutes from now. Does "Your week" arrive?
+
 ## Tell us
 
 What was the most confusing moment? What would make you use this every day?

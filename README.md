@@ -74,6 +74,10 @@ and get a Telegram message a few minutes before something is due.
 - **✅ Done** and **💤 Snooze 10m** buttons right in the chat. Done ticks the
   to-do on the website too.
 - Linking takes one tap: Connect Telegram → Start.
+- **Daily and weekly summaries** (optional, from the account menu): at a time
+  you pick, the bot tells you how you did, like "3/5 done", and lists what's
+  left. A day counts what you ticked that day plus what's still open from that
+  day or earlier, so a weekly to-do only counts on its day.
 
 ### 🔄 Private and synced
 - Sign in with Google. Your list is visible only to you.
@@ -187,7 +191,8 @@ Everything runs on free plans.
 - **Reminders**: Supabase calls `/api/cron/reminders` every minute. It finds
   to-dos coming up, claims each reminder once (so nothing is sent twice) and
   messages the owner on Telegram. In the same run it sends "Timer done" for any
-  countdown or Pomodoro whose saved end time has passed.
+  countdown or Pomodoro whose saved end time has passed, and any daily or
+  weekly summary whose time has come (each sent once).
 - **Housekeeping**: once a night the database deletes scheduler logs older than
   a week and other records that are no longer needed, so it stays well inside
   Supabase's free plan.
@@ -292,6 +297,7 @@ Open <http://localhost:3000>. The clock, timers and themes work with an empty
 - [x] Installable on Android, iPhone and laptops
 - [x] Themes, fonts, info on cards, turn 90°
 - [x] Countdown and Pomodoro timers ping Telegram when they end
+- [x] Daily and weekly summaries on Telegram
 - [ ] WhatsApp reminders
 - [ ] Custom domain
 

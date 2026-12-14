@@ -28,7 +28,8 @@ const SECTIONS: { title: string; body: ReactNode }[] = [
           <b>Your time zone,</b> so reminder messages show your local time.
         </li>
         <li>
-          <b>If you connect Telegram:</b> your Telegram chat number, so the bot knows where to send reminders.
+          <b>If you connect Telegram:</b> your Telegram chat number, so the bot knows where to send reminders,
+          and the times you choose for daily or weekly summaries.
         </li>
         <li>
           <b>While a countdown or Pomodoro runs:</b> when it will end, so Telegram can tell you. It&rsquo;s deleted
