@@ -62,10 +62,14 @@ and get a Telegram message a few minutes before something is due.
 ### ✅ To-dos tied to the clock
 - Each to-do can have **no time**, a **deadline** ("before 14:00") or a
   **time window** ("between 18:00 and 19:00").
-- The next one due shows **under the clock** with a live countdown, and is
-  highlighted as it gets close.
+- The list is grouped: anytime to-dos first, then scheduled ones, then daily,
+  weekly, monthly and yearly repeats.
+- The top one shows **under the clock**, with a button to tick it done and the
+  next one slides in. A deadline due within 15 minutes (or late by under an
+  hour) jumps ahead of anytime to-dos.
 - **Repeats**: daily, weekly on the days you pick, monthly or yearly. Tick one
-  done and the next one appears automatically. Missed ones are skipped, and
+  done and the next one appears automatically. If you miss one, it moves to
+  its next date at midnight, so today's copy is always there, and
   "20:00 every Thursday" stays 20:00 across daylight-saving changes.
 
 ### 💬 Telegram reminders

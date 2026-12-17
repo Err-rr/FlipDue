@@ -32,7 +32,7 @@
 ## Phase 4: Repeating to-dos ✅
 - [x] Daily, weekly (chosen days), monthly, yearly, in each person's time zone
 - [x] Ticking one done creates the next (in the database, so the Telegram Done button does it too)
-- [x] Missed ones are skipped; monthly from the 31st doesn't drift; unticking removes the untouched copy
+- [x] Missed ones move to their next date at midnight; monthly from the 31st doesn't drift; unticking removes the untouched copy
 - [x] Reminders follow each new copy, and the Telegram message says how it repeats
 
 ## Phase 5: Polish (built; friends testing next)
