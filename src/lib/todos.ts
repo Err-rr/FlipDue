@@ -86,11 +86,15 @@ export function sortTodos(todos: Todo[]): Todo[] {
 
 /** How close a deadline must be to jump ahead of the list order under the clock. */
 export const URGENT_MS = 15 * 60_000;
+/** How long a missed deadline keeps jumping ahead before the list order wins again. */
+export const LATE_GRACE_MS = 60 * 60_000;
 
 /**
  * The one to-do shown under the clock: the top of the list, except that
- * anything overdue, under way, or due within 15 minutes comes first (the
- * earliest of those), so a deadline is never hidden behind an "anytime" task.
+ * anything due within 15 minutes, under way, or overdue by less than an hour
+ * comes first (the earliest of those), so a deadline is never hidden behind an
+ * "anytime" task. Once a to-do is more than an hour late it goes back to its
+ * place in the list, so yesterday's miss doesn't take over the clock.
  * `todos` must already be in list order.
  */
 export function focusTodo(todos: Todo[], now: number): Todo | null {
@@ -99,6 +103,7 @@ export function focusTodo(todos: Todo[], now: number): Todo | null {
     if (t.done_at || !t.due_at) continue;
     const startsOrDue = t.time_mode === "window" && t.starts_at ? ms(t.starts_at) : ms(t.due_at);
     if (startsOrDue - now > URGENT_MS) continue;
+    if (now - ms(t.due_at) > LATE_GRACE_MS) continue;
     if (!urgent || ms(t.due_at) < ms(urgent.due_at)) urgent = t;
   }
   return urgent ?? todos.find((t) => !t.done_at) ?? null;

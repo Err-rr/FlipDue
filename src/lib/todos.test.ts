@@ -88,11 +88,38 @@ describe("focusTodo", () => {
     expect(focusTodo(list, NOW)?.title).toBe("first anytime");
   });
 
-  it("lets a deadline within 15 minutes, or an overdue one, jump ahead", () => {
+  it("lets a deadline within 15 minutes, or one late by under an hour, jump ahead", () => {
     const soon = sorted([todo({ title: "anytime" }), todo({ title: "soon", time_mode: "deadline", due_at: at(14, 10) })]);
     expect(focusTodo(soon, NOW)?.title).toBe("soon");
-    const late = sorted([todo({ title: "anytime" }), todo({ title: "late", time_mode: "deadline", due_at: at(13) })]);
+    const late = sorted([todo({ title: "anytime" }), todo({ title: "late", time_mode: "deadline", due_at: at(13, 30) })]);
     expect(focusTodo(late, NOW)?.title).toBe("late");
+    const justHour = sorted([todo({ title: "anytime" }), todo({ title: "hour", time_mode: "deadline", due_at: at(13) })]);
+    expect(focusTodo(justHour, NOW)?.title).toBe("hour");
+  });
+
+  it("stops jumping ahead once a to-do is more than an hour late", () => {
+    const list = sorted([
+      todo({ title: "chap 3" }),
+      todo({ title: "late", time_mode: "deadline", due_at: at(12, 59) }),
+      todo({ title: "yesterday", time_mode: "deadline", due_at: at(22, 0, -1), repeat: "daily" }),
+    ]);
+    expect(focusTodo(list, NOW)?.title).toBe("chap 3");
+  });
+
+  it("still prefers a fresh deadline over an old miss", () => {
+    const list = sorted([
+      todo({ title: "chap 3" }),
+      todo({ title: "yesterday", time_mode: "deadline", due_at: at(22, 0, -1) }),
+      todo({ title: "soon", time_mode: "deadline", due_at: at(14, 5) }),
+    ]);
+    expect(focusTodo(list, NOW)?.title).toBe("soon");
+  });
+
+  it("keeps a window urgent while it's under way, and for an hour after it ends", () => {
+    const during = sorted([todo({ title: "anytime" }), todo({ title: "gym", time_mode: "window", starts_at: at(12), due_at: at(15) })]);
+    expect(focusTodo(during, NOW)?.title).toBe("gym");
+    const ended = sorted([todo({ title: "anytime" }), todo({ title: "gym", time_mode: "window", starts_at: at(11), due_at: at(12) })]);
+    expect(focusTodo(ended, NOW)?.title).toBe("anytime");
   });
 
   it("treats a window as urgent from just before it starts", () => {

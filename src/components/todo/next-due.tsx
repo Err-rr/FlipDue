@@ -12,7 +12,7 @@ const UNDO_MS = 5000;
 
 /**
  * One line under the clock with the to-do to do now: the top of the list,
- * or anything due within 15 minutes. Tick it and the next one slides in;
+ * or anything due within 15 minutes (or late by under an hour). Tick it and the next one slides in;
  * "Undo" stays for a few seconds in case of a mis-tap.
  */
 export function NextDue({ format, className = "" }: { format: HourFormat; className?: string }) {
