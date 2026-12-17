@@ -38,3 +38,15 @@ cp supabase/migrations/20261213170000_nightly_cleanup.sql /tmp/flipdue-cleanup.s
 ```bash
 psql -v ON_ERROR_STOP=1 -d fd_test -f supabase/tests/cleanup-check.sql
 ```
+
+Missed repeating to-dos moving forward, the same way (fresh database,
+`cron-stub.sql` after `mock-supabase.sql`, the migrations and `rls-check.sql`),
+then:
+
+```bash
+cp supabase/migrations/20261217090000_roll_missed_repeats.sql /tmp/flipdue-roll.sql
+```
+
+```bash
+psql -v ON_ERROR_STOP=1 -d fd_test -f /tmp/flipdue-roll.sql -f supabase/tests/roll-check.sql
+```
